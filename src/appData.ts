@@ -12,6 +12,7 @@ export const COMP_NAMES: Record<string, string> = {
   el: "Europa League",
   ecl: "Conference League",
   "en.1": "Premier League",
+  "en.2": "Championship",
   "es.1": "LaLiga",
   "de.1": "Bundesliga",
   "it.1": "Serie A",

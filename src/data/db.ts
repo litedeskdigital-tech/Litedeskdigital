@@ -25,7 +25,8 @@ export function mergeMatches(...sources: Match[][]): Match[] {
       // put a provisional row over an official one.
       const losesResult = !!prev.ft && !m.ft;
       const downgrade = !!m.provisional && !prev.provisional;
-      if (!losesResult && !downgrade) out.set(m.id, m);
+      // Extras a source does not carry (xG, odds, kick-off time) are kept from the row it replaces.
+      if (!losesResult && !downgrade) out.set(m.id, { ...m, xg: m.xg ?? prev.xg, market: m.market ?? prev.market, kickoff: m.kickoff ?? prev.kickoff });
     }
   }
   return [...out.values()].sort(byDate);
