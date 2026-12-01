@@ -9,6 +9,7 @@ name: Model update (every 30 minutes)
 #   GH_PUSH_TOKEN        fine-grained GitHub token, this repo only, Contents: read and write
 #   SPORTRADAR_API_KEY   Soccer Extended v4 key
 #   SPORTRADAR_ODDS_KEY  Odds Comparison Prematch v2 key
+#   FOOTBALL_DATA_ORG_KEY  optional, free football-data.org key
 #
 # The encrypted Sportradar store (src/data/sportradar.ts) is kept between runs as the single file store.enc on the
 # orphan branch model-store, replaced each run so it never grows history. It is AES-GCM sealed with the API key.

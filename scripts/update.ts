@@ -298,12 +298,15 @@ async function importFootballData(today: string, db: Match[], stored: Match[]): 
   }
   const { map, report } = mapNames(rows, db, readJson<Record<string, string>>(P.fdTeams, {}));
   const matches = toDbMatches(rows, db, map);
+  // toDbMatches registers clubs of league-seasons the database had no rows for (nothing to collide with).
+  const added = report.unmatched.filter((u) => map[`${u.comp}|${u.name}`]);
+  const skipped = report.unmatched.filter((u) => !map[`${u.comp}|${u.name}`]);
   writeJson(P.fdTeams, Object.fromEntries(Object.entries(map).sort()));
-  writeJson(P.fdImport, { updatedAt: today, orgFetchedAt, loaded: fd.loaded, missing: fd.missing, matchedByVotes: report.byVotes, unmatched: report.unmatched });
+  writeJson(P.fdImport, { updatedAt: today, orgFetchedAt, loaded: fd.loaded, missing: fd.missing, matchedByVotes: report.byVotes, newClubs: added, skipped });
   const played = matches.filter((m) => m.ft && m.date >= `${seasons.at(-1)!.slice(0, 4)}-07-01`).length;
   return {
     matches,
-    note: `football-data.co.uk: ${fd.loaded.length} files, ${played} league results this season${orgKey ? `, football-data.org ${orgNote || "ok"}` : ""}${report.unmatched.length ? `, ${report.unmatched.length} club names unmatched (see data/football-data-import.json)` : ""}`,
+    note: `football-data.co.uk: ${fd.loaded.length} files, ${played} league results this season${orgKey ? `, football-data.org ${orgNote || "ok"}` : ""}${added.length ? `, ${added.length} new clubs` : ""}${skipped.length ? `, ${skipped.length} club names skipped (see data/football-data-import.json)` : ""}`,
   };
 }
 

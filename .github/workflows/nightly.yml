@@ -51,6 +51,8 @@ jobs:
           SPORTRADAR_API_KEY: ${{ secrets.SPORTRADAR_API_KEY }}
           SPORTRADAR_ODDS_KEY: ${{ secrets.SPORTRADAR_ODDS_KEY }}
           SPORTRADAR_ACCESS: ${{ vars.SPORTRADAR_ACCESS }}
+          # Optional free key from football-data.org (fixtures and results every 3 hours).
+          FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
       # The app feed is also committed (data/app.json) so the Android app can read it even without Pages.
       - run: npm run app:data && cp app/public/data/app.json data/app.json
       - name: Commit updated model
