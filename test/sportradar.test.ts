@@ -198,7 +198,8 @@ describe("budgeted sync", () => {
     const store = emptyStore();
     store.xg["x"] = { home: 1, away: 2 };
     const sealed = sealStore(store, "secret");
-    expect(sealed).not.toContain("xg");
+    // Base64 never holds a quote, so the JSON key showing up would mean plain text leaked.
+    expect(sealed).not.toContain('"xg"');
     expect(openStore(sealed, "secret")?.xg["x"]).toEqual({ home: 1, away: 2 });
     expect(openStore(sealed, "other")).toBeNull();
   });

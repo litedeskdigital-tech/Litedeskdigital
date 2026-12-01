@@ -1,4 +1,4 @@
-import { byDate, isPlayed, LEAGUE_COUNTRY, SECOND_TIER, type Match, type Score } from "./data/types";
+import { byDate, isPlayed, LEAGUE_COUNTRY, LOWER_TIER_OFFSET, type Match, type Score } from "./data/types";
 
 const COVERED_COUNTRIES = new Set(Object.values(LEAGUE_COUNTRY));
 
@@ -108,9 +108,6 @@ export function compRates(state: State, comp: string, date: string, params: Para
   return { mu: Math.log(awayRate), home: Math.log(homeRate / awayRate) };
 }
 
-/** A club first seen in a second division starts this far (per attack and defence) below its country's level. */
-const SECOND_TIER_OFFSET = 0.25;
-
 /** A club with this many matches counts as established when judging whether its league is up and running. */
 const ESTABLISHED_GAMES = 10;
 
@@ -121,7 +118,8 @@ const ESTABLISHED_GAMES = 10;
  * (0 when there are none), leaving the level to the league offset.
  */
 function priorMean(state: State, country: string, params: Params, comp?: string): number {
-  if (comp && SECOND_TIER.has(comp)) return priorMean(state, country, params) - SECOND_TIER_OFFSET;
+  const lower = comp ? LOWER_TIER_OFFSET[comp] : undefined;
+  if (lower) return priorMean(state, country, params) - lower;
   let sum = 0;
   let n = 0;
   let established = 0;

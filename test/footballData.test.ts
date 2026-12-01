@@ -126,6 +126,15 @@ describe("matching club names", () => {
     expect(report.unmatched).toEqual([]);
   });
 
+  it("finds a club that changed division among the country's other clubs", () => {
+    const rows = parseFdMain([header, "E2,01/12/2026,19:45,Hull,Sheffield Weds,,,,,,2,3.4,3.6,,,"].join("\n").replace(/^E2/m, "E2"));
+    const l1 = rows.map((r) => ({ ...r, comp: "en.3" }));
+    const { map, report } = mapNames(l1, db, {});
+    expect(map["en.3|Hull"]).toBe(hull);
+    expect(map["en.3|Sheffield Weds"]).toBe(weds);
+    expect(report.byCountry).toBe(2);
+  });
+
   it("turns rows into database matches with the same ids, skipping unmatched clubs in covered seasons", () => {
     const rows = parseFdMain([header, "E0,29/11/2026,16:30,Arsenal,Man City,2,2,D,1.9,1.1,2,3.6,3.7,,,", "E0,30/11/2026,20:00,Nobody FC,Arsenal,1,0,H,,,,,,,,"].join("\n"));
     const { map } = mapNames(rows, db, {});
