@@ -1,0 +1,4 @@
+Open https://expo.dev/oauth/device?user_code=HNHB-RWST
+Code: HNHB-RWST
+Ask the user to approve the login in their browser and send you any number shown.
+Then run eas login --device --non-interactive --resume 0c8ea5c4-d7a4-4cf0-88a6-993c5082703b, adding --match NUMBER_FROM_USER if they saw a number.
