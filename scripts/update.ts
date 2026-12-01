@@ -302,7 +302,7 @@ async function importFootballData(today: string, db: Match[], stored: Match[]): 
   const added = report.unmatched.filter((u) => map[`${u.comp}|${u.name}`]);
   const skipped = report.unmatched.filter((u) => !map[`${u.comp}|${u.name}`]);
   writeJson(P.fdTeams, Object.fromEntries(Object.entries(map).sort()));
-  writeJson(P.fdImport, { updatedAt: today, orgFetchedAt, loaded: fd.loaded, missing: fd.missing, matchedByVotes: report.byVotes, newClubs: added, skipped });
+  writeJson(P.fdImport, { updatedAt: today, orgFetchedAt, loaded: fd.loaded, missing: fd.missing, matchedByVotes: report.byVotes, matchedAcrossDivisions: report.byCountry, newClubs: added, skipped });
   const played = matches.filter((m) => m.ft && m.date >= `${seasons.at(-1)!.slice(0, 4)}-07-01`).length;
   return {
     matches,

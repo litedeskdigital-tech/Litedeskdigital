@@ -270,17 +270,18 @@ function score(name: string, candidate: string): number {
   return ab === 1 ? 1 + ba : ab;
 }
 
-export type MapReport = { mapped: number; byVotes: number; unmatched: { comp: string; name: string }[] };
+export type MapReport = { mapped: number; byVotes: number; byCountry: number; unmatched: { comp: string; name: string }[] };
 
 /**
  * Club ids for each source name, per competition. Candidates are the clubs that play in that competition in the
  * database. Pass 1 keeps unambiguous full-token matches. Pass 2 lets rows line up with database matches on the same
- * date: with one side known, the other side's name votes for the club found there; two clear votes settle it.
+ * date: with one side known, the other side's name votes for the club found there; two clear votes settle it. Pass 3
+ * looks for a club that changed division among all the country's clubs.
  * `known` (from earlier runs) is used first and updated.
  */
 export function mapNames(rows: ResultRow[], db: Match[], known: Record<string, string>): { map: Record<string, string>; report: MapReport } {
   const map: Record<string, string> = {};
-  const report: MapReport = { mapped: 0, byVotes: 0, unmatched: [] };
+  const report: MapReport = { mapped: 0, byVotes: 0, byCountry: 0, unmatched: [] };
   const key = (comp: string, name: string) => `${comp}|${name}`;
   const comps = [...new Set(rows.map((r) => r.comp))];
   for (const comp of comps) {
@@ -337,6 +338,23 @@ export function mapNames(rows: ResultRow[], db: Match[], known: Record<string, s
         added += 1;
       }
       if (!added) break;
+    }
+    // Pass 3: clubs that moved between divisions (Leicester down to League One, a promoted Championship side) are in
+    // the database under another competition: an unambiguous full-token match among the country's clubs.
+    const country = LEAGUE_COUNTRY[comp] ?? "";
+    const national = [...new Set(db.flatMap((m) => [m.home, m.away]))].filter((id) => !taken.has(id) && getTeam(id).country === country);
+    for (const n of names) {
+      if (map[key(comp, n)]) continue;
+      const ranked = national
+        .filter((id) => !taken.has(id))
+        .map((id) => ({ id, s: score(n, getTeam(id).name) }))
+        .filter((x) => x.s >= 1)
+        .sort((x, y) => y.s - x.s);
+      if (ranked[0] && (!ranked[1] || ranked[0].s - ranked[1].s > 0.2)) {
+        map[key(comp, n)] = ranked[0].id;
+        taken.add(ranked[0].id);
+        report.byCountry += 1;
+      }
     }
     for (const n of names) if (!map[key(comp, n)]) report.unmatched.push({ comp, name: n });
   }

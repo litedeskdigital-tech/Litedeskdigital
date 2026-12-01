@@ -20,7 +20,6 @@ jobs:
       - run: npm run update -- --no-tune
       - name: League One this week
         run: |
-          node -e "const d=require('./data/football-data-import.json');console.log(JSON.stringify({newClubs:d.newClubs,skipped:d.skipped,votes:d.matchedByVotes}))"
+          node -e "const d=require('./data/football-data-import.json');console.log(JSON.stringify({newClubs:d.newClubs,skipped:d.skipped,votes:d.matchedByVotes,acrossDivisions:d.matchedAcrossDivisions}))"
           node -e "const d=require('./data/matches.json');const e=d.matches.filter(m=>m.comp==='en.3');const s=e.filter(m=>m.season==='2026-27');console.log('en.3 rows',e.length,'2026-27',s.length,'played',s.filter(m=>m.ft).length,'last',s.filter(m=>m.ft).map(m=>m.date).sort().at(-1))"
           npm run --silent week -- en.3 2026-12-01 2026-12-07
-          echo "== same clubs' ratings check (Championship this week)"; npm run --silent week -- en.2 2026-12-04 2026-12-06 | head -3
