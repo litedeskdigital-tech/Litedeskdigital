@@ -1,44 +1,12 @@
 {
  "updatedAt": "2026-12-01",
  "loaded": [
-  "en.1 2023-24",
-  "en.2 2023-24",
-  "es.1 2023-24",
-  "de.1 2023-24",
-  "it.1 2023-24",
-  "fr.1 2023-24",
-  "pt.1 2023-24",
-  "nl.1 2023-24",
-  "be.1 2023-24",
-  "tr.1 2023-24",
-  "sco.1 2023-24",
-  "gr.1 2023-24",
-  "en.1 2024-25",
-  "en.2 2024-25",
-  "es.1 2024-25",
-  "de.1 2024-25",
-  "it.1 2024-25",
-  "fr.1 2024-25",
-  "pt.1 2024-25",
-  "nl.1 2024-25",
-  "be.1 2024-25",
-  "tr.1 2024-25",
-  "sco.1 2024-25",
-  "gr.1 2024-25",
-  "en.1 2025-26",
-  "en.2 2025-26",
-  "es.1 2025-26",
-  "de.1 2025-26",
-  "it.1 2025-26",
-  "fr.1 2025-26",
-  "pt.1 2025-26",
-  "nl.1 2025-26",
-  "be.1 2025-26",
-  "tr.1 2025-26",
-  "sco.1 2025-26",
-  "gr.1 2025-26",
+  "en.3 2023-24",
+  "en.3 2024-25",
+  "en.3 2025-26",
   "en.1 2026-27",
   "en.2 2026-27",
+  "en.3 2026-27",
   "es.1 2026-27",
   "de.1 2026-27",
   "it.1 2026-27",
@@ -53,59 +21,32 @@
   "fixtures"
  ],
  "missing": [],
- "matchedByVotes": 18,
+ "matchedByVotes": 1,
+ "matchedAcrossDivisions": 5,
  "newClubs": [
   {
-   "comp": "be.1",
-   "name": "Eupen"
+   "comp": "en.3",
+   "name": "Carlisle"
   },
   {
-   "comp": "be.1",
-   "name": "RWD Molenbeek"
+   "comp": "en.3",
+   "name": "Fleetwood Town"
   },
   {
-   "comp": "be.1",
-   "name": "Lommel SK"
+   "comp": "en.3",
+   "name": "Cheltenham"
   },
   {
-   "comp": "be.1",
-   "name": "Beveren"
+   "comp": "en.3",
+   "name": "Notts County"
   },
   {
-   "comp": "tr.1",
-   "name": "Ankaragucu"
+   "comp": "en.3",
+   "name": "Milton Keynes Dons"
   },
   {
-   "comp": "tr.1",
-   "name": "Istanbulspor"
-  },
-  {
-   "comp": "tr.1",
-   "name": "Pendikspor"
-  },
-  {
-   "comp": "tr.1",
-   "name": "Corum"
-  },
-  {
-   "comp": "tr.1",
-   "name": "Amedspor"
-  },
-  {
-   "comp": "tr.1",
-   "name": "Erzurumspor"
-  },
-  {
-   "comp": "gr.1",
-   "name": "Giannina"
-  },
-  {
-   "comp": "gr.1",
-   "name": "Iraklis"
-  },
-  {
-   "comp": "gr.1",
-   "name": "Kalamata"
+   "comp": "en.3",
+   "name": "Bromley"
   }
  ],
  "skipped": []
