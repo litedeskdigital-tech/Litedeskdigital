@@ -21,6 +21,7 @@ import { emptyStore, marketSummary, newsFromStore, srConfigFromEnv, syncSportrad
 import { openStore, sealStore } from "./sportradar-store";
 import type { MatchNews } from "../src/teamNews";
 import { outcomeOf } from "../src/tune";
+import { fetchFootballData, mapNames, ORG_COMPETITIONS, orgUrl, parseOrgMatches, toDbMatches } from "../src/data/footballData";
 
 const ROOT = join(import.meta.dirname, "..");
 const P = {
@@ -35,6 +36,8 @@ const P = {
   uefaTeams: join(ROOT, "data/uefa-teams.json"),
   uefaAliases: join(ROOT, "data/manual/uefa-team-aliases.json"),
   uefaImport: join(ROOT, "data/uefa-import.json"),
+  fdTeams: join(ROOT, "data/football-data-teams.json"),
+  fdImport: join(ROOT, "data/football-data-import.json"),
   news: join(ROOT, "data/team-news.json"),
   // Licensed Sportradar data: kept in the Actions cache, never committed (see src/data/sportradar.ts).
   srStore: process.env.SPORTRADAR_STORE ?? join(ROOT, ".cache/sportradar/store.enc"),
@@ -104,7 +107,21 @@ async function main(): Promise<void> {
       console.warn(uefaMatchNote);
     }
   }
-  const matches = mergeMatches(stored.matches.filter((m) => !m.provisional), manual, fetched.matches, uefaMatches);
+  // League results, fixtures, xG and odds from football-data.co.uk (and football-data.org with a key): openfootball's
+  // league files stopped updating in September 2026. A failed fetch keeps what was stored.
+  let fdMatches: Match[] = [];
+  let fdNote = "";
+  if (!offline) {
+    try {
+      const res = await importFootballData(today, mergeMatches(stored.matches.filter((m) => !m.provisional), manual, fetched.matches), stored.matches);
+      fdMatches = res.matches;
+      fdNote = res.note;
+    } catch (err) {
+      fdNote = `football-data import failed, kept stored matches: ${String(err)}`;
+      console.warn(fdNote);
+    }
+  }
+  const matches = mergeMatches(stored.matches.filter((m) => !m.provisional), manual, fetched.matches, uefaMatches, fdMatches);
   const teams = Object.fromEntries(allTeams().map((t) => [t.id, { name: t.name, country: t.country }]));
   const countries = Object.fromEntries(allTeams().map((t) => [t.id, t.country]));
 
@@ -168,6 +185,7 @@ async function main(): Promise<void> {
     ...fetched.report.loaded.map((s) => `openfootball ${s}`),
     ...(manual.length ? [`${manual.length} provisional hand-entered CL rows`] : []),
     ...(uefaMatchNote ? [uefaMatchNote] : []),
+    ...(fdNote ? [fdNote] : []),
     ...(uefaNote ? [uefaNote] : []),
   ];
   // Market check: the model's last pre-match call against the bookmaker consensus, per scored match.
@@ -181,6 +199,19 @@ async function main(): Promise<void> {
   }
   const market = marketSummary(sr);
   if (market) notes.push(market);
+  // The same check against football-data.co.uk's closing odds, for every scored match that has them.
+  const byId = new Map(matches.map((m) => [m.id, m]));
+  const pairs = out.log.flatMap((p) => {
+    const mk = byId.get(p.matchId)?.market;
+    if (!p.result || !mk) return [];
+    const o = outcomeOf(p.result);
+    const model = p.latest ?? p;
+    return [{ model: -Math.log(Math.max(1e-9, { home: model.pHome, draw: model.pDraw, away: model.pAway }[o])), market: -Math.log(Math.max(1e-9, mk[o])) }];
+  });
+  if (pairs.length) {
+    const avg = (k: "model" | "market") => (pairs.reduce((s, x) => s + x[k], 0) / pairs.length).toFixed(3);
+    notes.push(`Model vs bookmaker closing odds (football-data.co.uk), ${pairs.length} matches: model log loss ${avg("model")}, market ${avg("market")} (lower is better).`);
+  }
   if (srCfg.soccerKey || srCfg.oddsKey) {
     mkdirSync(join(P.srStore, ".."), { recursive: true });
     writeFileSync(P.srStore, sealStore(sr, srSecret));
@@ -236,6 +267,43 @@ async function importUefaMatches(
   return {
     matches,
     note: `UEFA matches: ${total.imported} rows${total.newClubs.length ? `, ${new Set(total.newClubs).size} new clubs` : ""}${skipped.length ? `, ${skipped.length} clubs skipped (see data/uefa-import.json)` : ""}`,
+  };
+}
+
+/**
+ * League rows from football-data.co.uk (every run) and football-data.org (with FOOTBALL_DATA_ORG_KEY, every 3 hours),
+ * matched to the database's clubs. The name map is kept in data/football-data-teams.json and the import report
+ * (files loaded, names not matched) in data/football-data-import.json.
+ */
+async function importFootballData(today: string, db: Match[], stored: Match[]): Promise<{ matches: Match[]; note: string }> {
+  const seasons = seasonsUpTo(today);
+  const have = new Set(stored.filter((m) => m.source === "football-data.co.uk").map((m) => `${m.comp}/${m.season}`));
+  const fd = await fetchFootballData(seasons, have, httpFetcher);
+  const rows = [...fd.rows];
+  const previous = readJson<{ orgFetchedAt?: string }>(P.fdImport, {});
+  let orgFetchedAt = previous.orgFetchedAt;
+  const orgKey = process.env.FOOTBALL_DATA_ORG_KEY;
+  let orgNote = "";
+  if (orgKey && (!orgFetchedAt || Date.now() - Date.parse(orgFetchedAt) > 3 * 3_600_000)) {
+    const start = Number(seasons.at(-1)!.slice(0, 4));
+    let n = 0;
+    for (const [code, comp] of Object.entries(ORG_COMPETITIONS)) {
+      // Free tier: 10 calls a minute.
+      if (n++) await new Promise((r) => setTimeout(r, 7000));
+      const res = await fetch(orgUrl(code, start), { headers: { "X-Auth-Token": orgKey } });
+      if (res.ok) rows.push(...parseOrgMatches(await res.json(), comp));
+      else orgNote = `football-data.org ${code}: HTTP ${res.status}`;
+    }
+    orgFetchedAt = new Date().toISOString();
+  }
+  const { map, report } = mapNames(rows, db, readJson<Record<string, string>>(P.fdTeams, {}));
+  const matches = toDbMatches(rows, db, map);
+  writeJson(P.fdTeams, Object.fromEntries(Object.entries(map).sort()));
+  writeJson(P.fdImport, { updatedAt: today, orgFetchedAt, loaded: fd.loaded, missing: fd.missing, matchedByVotes: report.byVotes, unmatched: report.unmatched });
+  const played = matches.filter((m) => m.ft && m.date >= `${seasons.at(-1)!.slice(0, 4)}-07-01`).length;
+  return {
+    matches,
+    note: `football-data.co.uk: ${fd.loaded.length} files, ${played} league results this season${orgKey ? `, football-data.org ${orgNote || "ok"}` : ""}${report.unmatched.length ? `, ${report.unmatched.length} club names unmatched (see data/football-data-import.json)` : ""}`,
   };
 }
 

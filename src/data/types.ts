@@ -26,10 +26,12 @@ export type Match = {
   /** 90-minute score; absent for fixtures not yet played. The model learns from this (and xg, when present). */
   ft?: Score;
   /**
-   * Expected goals from licensed match stats (Sportradar). Held in memory only: it is attached from the private
-   * cache before learning and never written to the public data files.
+   * Expected goals: from football-data.co.uk's free files (stored), or from licensed Sportradar stats (attached in
+   * memory from the private cache before learning, never written to the public data files).
    */
   xg?: Score;
+  /** Bookmaker consensus for the 90-minute result (average odds, margin removed), from football-data.co.uk. */
+  market?: { home: number; draw: number; away: number };
   /** Score after extra time and the shoot-out, when a knockout went that far. */
   aet?: Score;
   pens?: Score;
@@ -41,6 +43,8 @@ export type Match = {
 /** Country of each covered domestic league; used to seed ratings for clubs first seen there. */
 export const LEAGUE_COUNTRY: Record<string, string> = {
   "en.1": "ENG",
+  // Second tier: its clubs feed promoted sides into the Premier League and are predicted in their own right.
+  "en.2": "ENG",
   "es.1": "ESP",
   "de.1": "GER",
   "it.1": "ITA",
@@ -56,6 +60,9 @@ export const LEAGUE_COUNTRY: Record<string, string> = {
 };
 
 export const DOMESTIC_LEAGUES = Object.keys(LEAGUE_COUNTRY);
+
+/** Second divisions: a club first seen there starts this far below its country's average (see ratings.ts). */
+export const SECOND_TIER = new Set(["en.2"]);
 
 export function matchId(comp: Comp, season: string, stage: Stage, home: string, away: string): string {
   return `${comp}/${season}/${stage}/${home}-v-${away}`;

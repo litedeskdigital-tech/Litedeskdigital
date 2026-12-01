@@ -1,4 +1,4 @@
-import { byDate, isPlayed, LEAGUE_COUNTRY, type Match, type Score } from "./data/types";
+import { byDate, isPlayed, LEAGUE_COUNTRY, SECOND_TIER, type Match, type Score } from "./data/types";
 
 const COVERED_COUNTRIES = new Set(Object.values(LEAGUE_COUNTRY));
 
@@ -108,6 +108,9 @@ export function compRates(state: State, comp: string, date: string, params: Para
   return { mu: Math.log(awayRate), home: Math.log(homeRate / awayRate) };
 }
 
+/** A club first seen in a second division starts this far (per attack and defence) below its country's level. */
+const SECOND_TIER_OFFSET = 0.25;
+
 /** A club with this many matches counts as established when judging whether its league is up and running. */
 const ESTABLISHED_GAMES = 10;
 
@@ -117,7 +120,8 @@ const ESTABLISHED_GAMES = 10;
  * a league's data begins, and clubs from countries without domestic data, start at their compatriots' average
  * (0 when there are none), leaving the level to the league offset.
  */
-function priorMean(state: State, country: string, params: Params): number {
+function priorMean(state: State, country: string, params: Params, comp?: string): number {
+  if (comp && SECOND_TIER.has(comp)) return priorMean(state, country, params) - SECOND_TIER_OFFSET;
   let sum = 0;
   let n = 0;
   let established = 0;
@@ -141,10 +145,10 @@ export function leagueAt(state: State, country: string, date: string, params: Pa
 }
 
 /** The club's belief as of `date`: created from the hierarchy prior if new, variance grown for time off. */
-export function teamAt(state: State, id: string, country: string, date: string, params: Params): TeamState {
+export function teamAt(state: State, id: string, country: string, date: string, params: Params, comp?: string): TeamState {
   const t = state.teams[id];
   if (!t) {
-    const m = priorMean(state, country, params);
+    const m = priorMean(state, country, params, comp);
     return { attack: { m, v: params.initVar }, defence: { m, v: params.initVar }, last: date, country, games: 0 };
   }
   const grow = params.driftPerDay * days(t.last, date);
@@ -202,8 +206,8 @@ export function viewMatch(
   // Offsets cancel between compatriots, so they only enter cross-border matches.
   const cross = hc !== ac;
   return {
-    home: withLeague(teamAt(state, m.home, hc, m.date, params), cross ? leagueAt(state, hc, m.date, params) : undefined),
-    away: withLeague(teamAt(state, m.away, ac, m.date, params), cross ? leagueAt(state, ac, m.date, params) : undefined),
+    home: withLeague(teamAt(state, m.home, hc, m.date, params, m.comp), cross ? leagueAt(state, hc, m.date, params) : undefined),
+    away: withLeague(teamAt(state, m.away, ac, m.date, params, m.comp), cross ? leagueAt(state, ac, m.date, params) : undefined),
     mu,
     homeEdge: m.neutral ? 0 : home,
   };
@@ -214,8 +218,8 @@ export function rateMatch(state: State, m: Match & { ft: Score }, countries: Rec
   const { mu, home: edge } = compRates(state, m.comp, m.date, params);
   const hc = countries[m.home] ?? "";
   const ac = countries[m.away] ?? "";
-  const th = teamAt(state, m.home, hc, m.date, params);
-  const ta = teamAt(state, m.away, ac, m.date, params);
+  const th = teamAt(state, m.home, hc, m.date, params, m.comp);
+  const ta = teamAt(state, m.away, ac, m.date, params, m.comp);
   const capped = capScore(m.ft, params.goalCap);
   const y = m.xg
     ? { home: (1 - XG_WEIGHT) * capped.home + XG_WEIGHT * m.xg.home, away: (1 - XG_WEIGHT) * capped.away + XG_WEIGHT * m.xg.away }
