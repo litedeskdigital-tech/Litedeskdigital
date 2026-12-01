@@ -15,6 +15,7 @@ export const FD_BASE = "https://www.football-data.co.uk";
 export const FD_DIVISIONS: Record<string, string> = {
   E0: "en.1",
   E1: "en.2",
+  E2: "en.3",
   SP1: "es.1",
   D1: "de.1",
   I1: "it.1",

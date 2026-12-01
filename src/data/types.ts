@@ -43,8 +43,9 @@ export type Match = {
 /** Country of each covered domestic league; used to seed ratings for clubs first seen there. */
 export const LEAGUE_COUNTRY: Record<string, string> = {
   "en.1": "ENG",
-  // Second tier: its clubs feed promoted sides into the Premier League and are predicted in their own right.
+  // Lower English tiers: their clubs feed promoted sides upwards and are predicted in their own right.
   "en.2": "ENG",
+  "en.3": "ENG",
   "es.1": "ESP",
   "de.1": "GER",
   "it.1": "ITA",
@@ -61,8 +62,8 @@ export const LEAGUE_COUNTRY: Record<string, string> = {
 
 export const DOMESTIC_LEAGUES = Object.keys(LEAGUE_COUNTRY);
 
-/** Second divisions: a club first seen there starts this far below its country's average (see ratings.ts). */
-export const SECOND_TIER = new Set(["en.2"]);
+/** Lower divisions: a club first seen there starts this far (per attack and defence) below its country's level. */
+export const LOWER_TIER_OFFSET: Record<string, number> = { "en.2": 0.25, "en.3": 0.5 };
 
 export function matchId(comp: Comp, season: string, stage: Stage, home: string, away: string): string {
   return `${comp}/${season}/${stage}/${home}-v-${away}`;
