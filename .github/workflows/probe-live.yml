@@ -14,8 +14,9 @@ jobs:
       - run: |
           D=$(date -u +%Y%m%d); Y=$(date -u -d yesterday +%Y%m%d); F=$(date -u -d yesterday +%F); T=$(date -u +%F)
           for slug in eng.1 eng.3 uefa.champions esp.1; do
-            curl -sS --max-time 20 "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=$Y-$D" -o s.json -w "== $slug %{http_code}\n"
-            node -e "const d=require('./s.json');for(const e of (d.events||[]).slice(0,4)){const c=e.competitions[0];const t=c.competitors.map(x=>x.homeAway+':'+x.team.displayName+'/'+x.team.shortDisplayName+'='+x.score).join(' ');console.log(e.date,e.status.type.state,e.status.type.name,e.status.type.shortDetail,e.status.displayClock,t)}"
+            curl -sS --compressed --max-time 20 "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=$Y" -o s.json -w "== $slug %{http_code}\n" || true
+            node -e "const d=require('./s.json');for(const e of (d.events||[]).slice(0,4)){const c=e.competitions[0];const t=c.competitors.map(x=>x.homeAway+':'+x.team.displayName+'/'+x.team.shortDisplayName+'='+x.score).join(' ');console.log(e.id,e.date,e.status.type.state,e.status.type.name,e.status.type.shortDetail,e.status.displayClock,t)}" || head -c 300 s.json
+            curl -sS --compressed --max-time 20 "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard" -o n.json -w "   (no date) %{http_code}\n" || true
           done
-          curl -sS --max-time 20 "https://match.uefa.com/v5/matches?competitionId=1&fromDate=$F&toDate=$T&order=ASC&offset=0&limit=50" -o u.json -w "== uefa %{http_code}\n"
+          curl -sS --compressed --max-time 20 "https://match.uefa.com/v5/matches?competitionId=1&fromDate=$F&toDate=$T&order=ASC&offset=0&limit=50" -o u.json -w "== uefa %{http_code}\n" || true
           node -e "const d=require('./u.json');console.log(Array.isArray(d)?d.length:typeof d);for(const m of (Array.isArray(d)?d:[]).slice(0,3)){console.log(JSON.stringify({status:m.status,minute:m.minute,phase:m.phase,score:m.score,home:m.homeTeam&&m.homeTeam.internationalName,away:m.awayTeam&&m.awayTeam.internationalName,ko:m.kickOffTime&&m.kickOffTime.dateTime}))}"
