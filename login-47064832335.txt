@@ -1,0 +1,4 @@
+Open https://expo.dev/oauth/device?user_code=FVTR-NFLK
+Code: FVTR-NFLK
+Ask the user to approve the login in their browser and send you any number shown.
+Then run eas login --device --non-interactive --resume 696a6bce-9565-4996-8d5f-bed83c49a737, adding --match NUMBER_FROM_USER if they saw a number.
