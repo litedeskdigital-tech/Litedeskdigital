@@ -29,6 +29,11 @@
         "backgroundColor": "#0b0f17"
       }
     },
-    "owner": "andrewbaida52"
+    "owner": "andrewbaida52",
+    "extra": {
+      "eas": {
+        "projectId": "c02fc4b2-7ef5-4af6-9cb0-e0f4b369d971"
+      }
+    }
   }
 }
