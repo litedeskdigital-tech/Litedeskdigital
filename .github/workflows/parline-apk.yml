@@ -1,0 +1,111 @@
+name: Parline APK (EAS)
+
+# parline-metro-tipping/: on every push/PR touching it, regenerates the page, smoke-tests it in headless Chromium
+# and bundles the Android JS. On manual dispatch it also builds the standalone APK on Expo EAS (EXPO_TOKEN secret,
+# else Expo device login via the shared expo-login action), waits for it, checks it is a real APK, and attaches it
+# to the run and to a GitHub release.
+on:
+  push:
+    paths: ["parline-metro-tipping/**", ".github/workflows/parline-apk.yml"]
+  pull_request:
+    paths: ["parline-metro-tipping/**", ".github/workflows/parline-apk.yml"]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "eas.json build profile"
+        type: choice
+        options: [preview, development]
+        default: preview
+
+permissions:
+  contents: write
+
+concurrency:
+  group: parline-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: parline-metro-tipping
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: parline-metro-tipping/package-lock.json
+      - run: npm ci
+      - name: Generated page is up to date
+        run: |
+          node scripts/build-html.cjs
+          git diff --exit-code -- parlineHtml.js || { echo "::error::parlineHtml.js is stale: run npm run build:html"; exit 1; }
+      - name: Smoke test
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/smoke.cjs
+      - name: Android bundle gate
+        run: npx expo export --platform android --output-dir "$RUNNER_TEMP/export" | tee "$RUNNER_TEMP/export.log" && grep -q "Android Bundled" "$RUNNER_TEMP/export.log"
+
+  apk:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: parline-metro-tipping/package-lock.json
+      - run: npm ci
+      - name: Expo login (token, else device login)
+        uses: ./.github/actions/expo-login
+        with:
+          github-token: ${{ github.token }}
+      - name: Link project (eas init) if needed
+        run: |
+          [ -n "$EXPO_TOKEN" ] || unset EXPO_TOKEN
+          if node -e "process.exit(require('./app.json').expo?.extra?.eas?.projectId ? 0 : 1)"; then
+            echo "Already linked: $(node -p "require('./app.json').expo.extra.eas.projectId")"
+          else
+            npx -y eas-cli@latest init --non-interactive --force
+            git config user.name "release-bot"
+            git config user.email "release-bot@users.noreply.github.com"
+            git add app.json
+            git commit -m "Link Parline app to Expo project $(node -p "require('./app.json').expo.extra.eas.projectId")"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+      - name: Build, wait and download
+        id: build
+        run: |
+          [ -n "$EXPO_TOKEN" ] || unset EXPO_TOKEN
+          npx -y eas-cli@latest build --platform android --profile "${{ inputs.profile }}" --non-interactive --wait --json \
+            --message "Parline Metro Tipping ${{ inputs.profile }} APK" > "$RUNNER_TEMP/build.json"
+          URL=$(node -p "const b=require(process.env.RUNNER_TEMP+'/build.json'); const x=Array.isArray(b)?b[0]:b; x.artifacts.buildUrl || x.artifacts.applicationArchiveUrl")
+          echo "APK artifact: $URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          curl -fsSL -o parline-metro-tipping.apk "$URL"
+          [ "$(head -c 2 parline-metro-tipping.apk)" = "PK" ] || { echo "::error::downloaded file is not an APK"; exit 1; }
+          ls -l parline-metro-tipping.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parline-metro-tipping-apk
+          path: parline-metro-tipping/parline-metro-tipping.apk
+      - name: Attach to a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SUFFIX=$([ "${{ inputs.profile }}" = "development" ] && echo "-dev" || true)
+          TAG="parline-v$(node -p "require('./app.json').expo.version")${SUFFIX}-${{ github.run_number }}"
+          gh release create "$TAG" parline-metro-tipping.apk --target "${{ github.sha }}" \
+            --title "Parline Metro Tipping Android ($TAG)" --notes "Expo artifact: ${{ steps.build.outputs.url }}"
