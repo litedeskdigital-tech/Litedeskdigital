@@ -40,5 +40,7 @@ await assert.rejects(
   /only available from Australian connections/,
 );
 
-fs.writeFileSync(path.join(here, 'fixtures', 'live-sample.json'), JSON.stringify(live, null, 1));
+// Fixed timestamp so the committed fixture is reproducible (CI checks it is up to date).
+fs.writeFileSync(path.join(here, 'fixtures', 'live-sample.json'),
+  JSON.stringify({ ...live, fetchedAt: `${date}T00:00:00.000Z` }, null, 1));
 console.log(`tab ok: ${live.meetings.length} meetings, ${live.meetings.reduce((a, m) => a + m.races.length, 0)} races`);
