@@ -44,6 +44,10 @@ jobs:
         run: |
           node scripts/build-html.cjs
           git diff --exit-code -- parlineHtml.js || { echo "::error::parlineHtml.js is stale: run npm run build:html"; exit 1; }
+      - name: TAB client test
+        run: |
+          node scripts/tab-test.mjs
+          git diff --exit-code -- scripts/fixtures/live-sample.json || { echo "::error::live-sample.json is stale: run node scripts/tab-test.mjs"; exit 1; }
       - name: Smoke test
         run: |
           npm i --no-save playwright@1

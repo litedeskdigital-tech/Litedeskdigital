@@ -50,14 +50,42 @@ const failures = [];
   const opened = await ev('appState.meetings[ui.state].races[ui.raceIndex].raceId');
   if (opened !== 'VIC-R7') failures.push(`openRace opened ${opened}, expected VIC-R7`);
 
-  const before = await page.evaluate(() => computeWinLossAnalysis().settledRaces);
-  await page.evaluate(() => captureNextFixturesAndSettle());
-  await checkText('after sync');
-  const after = await page.evaluate(() => computeWinLossAnalysis());
-  if (after.settledRaces !== before) failures.push(`simulated settles leaked into W/L record (${before} → ${after.settledRaces})`);
-  await page.evaluate(() => captureNextFixturesAndSettle());
+  // Live TAB feed (normalised mock written by scripts/tab-test.mjs): replaces the sample slate, settles from the
+  // real result, learns ratings once, keeps scratchings out of the probabilities.
+  const live = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'live-sample.json'), 'utf8'));
+  await page.evaluate((l) => window.parlineApplyLive(l), live);
+  await page.evaluate((l) => window.parlineApplyLive(l), live); // a refresh must not learn twice
+  const st = await ev(`({
+    keys: Object.keys(appState.meetings), mode: appState.mode,
+    wl: computeWinLossAnalysis(),
+    ratings: Object.keys(appState.ratings).length,
+    charlie: appState.ratings['charlie sun'],
+    r2: scoreRace(appState.meetings.NSW, appState.meetings.NSW.races[1]).map(x => [x.name, x.scratched, x.pWin, x.tier]),
+  })`);
+  if (st.mode !== 'live' || st.keys.join() !== 'NSW,VIC') failures.push(`live meetings wrong: ${st.mode} ${st.keys}`);
+  if (st.wl.settledRaces !== 1 || st.wl.rows[0].winnerName !== 'Charlie Sun') failures.push(`live record wrong: ${JSON.stringify(st.wl.rows)}`);
+  if (st.ratings !== 3 || !st.charlie || st.charlie.n !== 1) failures.push(`ratings learned wrong: ${st.ratings} ${JSON.stringify(st.charlie)}`);
+  const fox = st.r2.find((x) => x[0] === 'Foxtrot');
+  if (!fox || !fox[1] || fox[2] !== 0) failures.push(`scratched runner still scored: ${JSON.stringify(fox)}`);
+  if (st.r2.find((x) => x[0] === 'Hotel Lima')[3] !== 'No bet') failures.push('unpriced runner got a bet tier');
+  const liveSums = await ev('Object.values(appState.meetings).flatMap((m) => m.races.filter(r => r.runners.length).map((r) => scoreRace(m, r).reduce((a, x) => a + x.pWin, 0)))');
+  liveSums.forEach((s, i) => { if (!(Math.abs(s - 1) < 1e-6)) failures.push(`live race ${i}: pWin sum ${s}`); });
+  for (const s of ['NSW', 'VIC']) {
+    await page.evaluate((x) => selectState(x), s);
+    for (const t of tabs) { await page.evaluate((x) => switchTab(x), t); await checkText(`live ${s}/${t}`); }
+  }
+  // Charlie Sun runs again in R2: it must start from its learned rating.
+  const carried = await ev(`appState.meetings.NSW.races[1].runners.find(r => r.name === 'Charlie Sun').formScore === appState.ratings['charlie sun'].mu`);
+  if (!carried) failures.push('learned rating not used for the next start');
   await page.evaluate(() => runWeeklyOptimizationLoop());
   for (const t of tabs) { await page.evaluate((x) => switchTab(x), t); await checkText(`post-opt/${t}`); }
+
+  // Next day: yesterday's settled race moves to history and still counts; no metro racing renders an empty day.
+  await page.evaluate(() => window.parlineApplyLive({ source: 'TAB', date: '2026-12-06', fetchedAt: new Date().toISOString(), meetings: [] }));
+  const nextDay = await ev('({ n: Object.keys(appState.meetings).length, rec: computeWinLossAnalysis().settledRaces, mode: appState.mode })');
+  if (nextDay.n !== 0 || nextDay.rec !== 1 || nextDay.mode !== 'live') failures.push(`next day wrong: ${JSON.stringify(nextDay)}`);
+  for (const t of tabs) { await page.evaluate((x) => switchTab(x), t); await checkText(`empty day/${t}`); }
+  await page.evaluate((l) => window.parlineApplyLive(l), live);
 
   // CSV import with a quoted comma and CRLF line endings.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'parline-'));

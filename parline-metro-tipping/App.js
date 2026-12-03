@@ -5,39 +5,47 @@ import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { PARLINE_HTML } from './parlineHtml';
+import { fetchDailyRaces, racingDate } from './src/tab';
 
 const STORAGE_KEY = '@parline_v08_persisted_state';
-const PLACEHOLDER = '/*__NATIVE_STATE__*/null';
+const LIVE_KEY = '@parline_live_feed';
 const BG = '#0b0f17';
+/** How often to refresh while the app is open: often enough for prices, scratchings and results. */
+const REFRESH_MS = 3 * 60 * 1000;
+
+/** A JS literal of a JSON string that cannot close the page's <script> element. */
+function safeLiteral(json) {
+  if (!json) return 'null';
+  try {
+    JSON.parse(json);
+  } catch {
+    return 'null';
+  }
+  return json.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
 
 /**
- * Embeds the saved state straight into the page instead of seeding WebView localStorage: an inline-HTML page has
- * no stable origin on Android, so localStorage there could be unavailable or wiped, and the old
- * injectedJavaScriptBeforeContentLoaded seeding raced the page script. `<` is escaped so a saved string can
- * never close the <script> element.
+ * Saved app state and the last live feed are embedded straight into the page (an inline-HTML page has no stable
+ * origin on Android, so its localStorage cannot be relied on). Later feeds arrive through injectJavaScript.
  */
-function buildHtml(savedJson) {
-  let literal = 'null';
-  if (savedJson) {
-    try {
-      JSON.parse(savedJson);
-      literal = savedJson.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-    } catch {
-      literal = 'null';
-    }
-  }
-  return PARLINE_HTML.replace(PLACEHOLDER, literal);
+function buildHtml(savedJson, liveJson) {
+  return PARLINE_HTML
+    .replace('/*__NATIVE_STATE__*/null', safeLiteral(savedJson))
+    .replace('/*__LIVE_DATA__*/null', safeLiteral(liveJson));
 }
 
 export default function App() {
-  const [saved, setSaved] = useState(undefined); // undefined = still loading
+  const [boot, setBoot] = useState(null); // { saved, live } once storage is read
+  const web = useRef(null);
+  const pageReady = useRef(false);
   const pending = useRef(null);
   const timer = useRef(null);
+  const inFlight = useRef(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((v) => setSaved(v ?? null))
-      .catch(() => setSaved(null));
+    AsyncStorage.multiGet([STORAGE_KEY, LIVE_KEY])
+      .then(([[, saved], [, live]]) => setBoot({ saved, live }))
+      .catch(() => setBoot({ saved: null, live: null }));
   }, []);
 
   const flush = useCallback(() => {
@@ -48,29 +56,64 @@ export default function App() {
     AsyncStorage.setItem(STORAGE_KEY, value).catch(() => {});
   }, []);
 
-  // Write at most once a second, and always when the app goes to the background.
+  const inject = useCallback((code) => {
+    if (pageReady.current) web.current?.injectJavaScript(`${code};true;`);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    try {
+      const live = await fetchDailyRaces({ date: racingDate() });
+      const json = JSON.stringify(live);
+      AsyncStorage.setItem(LIVE_KEY, json).catch(() => {});
+      inject(`window.parlineApplyLive(${safeLiteral(json)})`);
+    } catch (e) {
+      inject(`window.parlineLiveError(${JSON.stringify(String(e?.message || e))})`);
+    } finally {
+      inFlight.current = false;
+    }
+  }, [inject]);
+
+  // Refresh on open, every few minutes while open, and on returning to the app; save on going to the background.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => { if (s !== 'active') flush(); });
-    return () => { sub.remove(); flush(); };
-  }, [flush]);
+    if (!boot) return undefined;
+    let interval = setInterval(refresh, REFRESH_MS);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') {
+        refresh();
+        clearInterval(interval);
+        interval = setInterval(refresh, REFRESH_MS);
+      } else {
+        clearInterval(interval);
+        flush();
+      }
+    });
+    return () => { sub.remove(); clearInterval(interval); flush(); };
+  }, [boot, refresh, flush]);
 
   const onMessage = useCallback((event) => {
-    try {
-      const msg = JSON.parse(event.nativeEvent.data);
-      if (msg?.type === 'SYNC_STATE' && typeof msg.payload === 'string') {
-        pending.current = msg.payload;
-        clearTimeout(timer.current);
-        timer.current = setTimeout(flush, 1000);
-      }
-    } catch {
-      // ignore malformed messages
+    let msg;
+    try { msg = JSON.parse(event.nativeEvent.data); } catch { return; }
+    if (msg?.type === 'SYNC_STATE' && typeof msg.payload === 'string') {
+      pending.current = msg.payload;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(flush, 1000);
+    } else if (msg?.type === 'REFRESH') {
+      refresh();
     }
-  }, [flush]);
+  }, [flush, refresh]);
 
-  // Built once per launch: rebuilding on every save would reload the WebView.
+  const onLoadEnd = useCallback(() => {
+    if (pageReady.current) return;
+    pageReady.current = true;
+    refresh();
+  }, [refresh]);
+
+  // Built once per launch: rebuilding it would reload the page.
   const source = useMemo(
-    () => (saved === undefined ? null : { html: buildHtml(saved), baseUrl: 'https://parline.local/' }),
-    [saved],
+    () => (boot ? { html: buildHtml(boot.saved, boot.live), baseUrl: 'https://parline.local/' } : null),
+    [boot],
   );
 
   return (
@@ -79,9 +122,11 @@ export default function App() {
         <StatusBar style="light" backgroundColor={BG} />
         {source ? (
           <WebView
+            ref={web}
             originWhitelist={['*']}
             source={source}
             onMessage={onMessage}
+            onLoadEnd={onLoadEnd}
             javaScriptEnabled
             domStorageEnabled
             allowFileAccess={false}

@@ -401,7 +401,7 @@
     <div class="brand-row">
       <div class="brand-title">
         <span>PARLINE</span>
-        <span class="ver-pill" id="engineVersionBadge">v0.8 80-99% BAND</span>
+        <span class="ver-pill" id="engineVersionBadge">v1.1 LIVE</span>
       </div>
       <div class="telemetry">
         <span class="dot-live"></span>
@@ -450,14 +450,14 @@
 
 <script>
 const MAJOR_METRO_CITY_VENUES = new Set([
-  "Randwick", "Royal Randwick", "Rosehill", "Rosehill Gardens", "Caulfield", "Flemington",
-  "Sandown Hillside", "Sandown Lakeside", "Sandown", "Ascot", "Doomben", "Eagle Farm",
-  "Morphettville", "Morphettville Parks", "Ballarat"
-]);
+  "Randwick", "Royal Randwick", "Rosehill", "Rosehill Gardens", "Canterbury", "Warwick Farm",
+  "Caulfield", "Flemington", "Moonee Valley", "The Valley", "Sandown Hillside", "Sandown Lakeside", "Sandown",
+  "Ascot", "Belmont", "Belmont Park", "Doomben", "Eagle Farm", "Morphettville", "Morphettville Parks", "Ballarat"
+].map(v => v.toLowerCase()));
 
 const DEFAULT_DATA = {
   engine: {
-    version: "v0.8 80-99% BAND",
+    version: "v1.1 LIVE",
     wForm: 0.45,
     temperature: 0.92,
     wWet: 0.75,
@@ -838,7 +838,8 @@ const STORAGE_KEY = "parline_v07_state";
 function cloneDefaults() { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
 
 function isValidState(s) {
-  return !!(s && s.engine && s.meetings && typeof s.meetings === "object" && Object.keys(s.meetings).length &&
+  // A live state may legitimately have no meetings (no metro racing today).
+  return !!(s && s.engine && s.meetings && typeof s.meetings === "object" && (s.mode === "live" || Object.keys(s.meetings).length) &&
     Array.isArray(s.fixtureQueue) && Array.isArray(s.engine.auditLog) && Array.isArray(s.engine.weeklySnapshots));
 }
 
@@ -888,7 +889,9 @@ function money(v) { return Number.isFinite(Number(v)) && v !== null ? `$${Number
 
 function isMajorMetroCityFixture(venue, classLabel = "") {
   if (!appState.engine.majorOnly) return true;
-  const vMatch = MAJOR_METRO_CITY_VENUES.has(venue);
+  const vMatch = MAJOR_METRO_CITY_VENUES.has(String(venue || "").toLowerCase());
+  // Live mode covers every race at a metro/city meeting; the sample slate only showed feature races.
+  if (isLive()) return vMatch;
   const cMatch = /group\s*1|group\s*2|group\s*3|listed|bm86|bm78|open|metro|city/i.test(classLabel);
   return vMatch && cMatch;
 }
@@ -909,7 +912,9 @@ function powerCleanMarket(oddsArr) {
 
 function scoreRace(meeting, race, overrideParams = null) {
   const params = overrideParams || appState.engine;
-  const activeRunners = race.runners.filter((r, idx) => !(race.simScratch && idx === 0));
+  const firstLive = race.runners.findIndex(r => !r.scratched);
+  const isOut = (r, idx) => !!r.scratched || (race.simScratch && idx === firstLive);
+  const activeRunners = race.runners.filter((r, idx) => !isOut(r, idx));
   if (!activeRunners.length) return [];
   const pMkt = powerCleanMarket(activeRunners.map(r => r.marketOdds));
   // Races never carried trackShift in the shipped data, so this was undefined → NaN for every probability.
@@ -967,22 +972,23 @@ function scoreRace(meeting, race, overrideParams = null) {
     const pPlace = Math.min(0.97, pw + pSecond + pThird);
     const sd = Math.min(0.065, Math.max(0.014, pw * (r.kalmanSd / 11.5)));
     const fairOdds = 1 / Math.max(pw, 0.005);
-    const ev = pw * r.marketOdds - 1;
+    const ev = r.noPrice ? 0 : pw * r.marketOdds - 1; // no edge can be claimed without a real price
     const reqMargin = 0.06 + 1.4 * sd;
     const minPrice = (1 + reqMargin) / Math.max(pw, 0.005);
     const lowerEv = (pw - 0.84 * sd) * r.marketOdds - 1;
 
     let tier = "No bet";
-    if (lowerEv > 0.02 && ev >= reqMargin) tier = "Tier A";
+    if (r.noPrice) tier = "No bet";
+    else if (lowerEv > 0.02 && ev >= reqMargin) tier = "Tier A";
     else if (ev >= reqMargin * 0.75) tier = "Tier B";
     else if (ev > -0.04 && pw > pMkt[i] * 1.08) tier = "Watch";
 
     return { ...r, scratched: false, pMkt: pMkt[i], pForm: pForm[i], pWin: pw, pPlace, sd, fairOdds, minPrice, ev, tier };
   });
 
-  if (race.simScratch && race.runners.length > 0) {
-    enriched.push({ ...race.runners[0], scratched: true, pMkt: 0, pForm: 0, pWin: 0, pPlace: 0, sd: 0, fairOdds: 0, minPrice: 0, ev: -1, tier: "No bet" });
-  }
+  race.runners.forEach((r, idx) => {
+    if (isOut(r, idx)) enriched.push({ ...r, scratched: true, pMkt: 0, pForm: 0, pWin: 0, pPlace: 0, sd: 0, fairOdds: 0, minPrice: 0, ev: -1, tier: "No bet" });
+  });
   enriched.sort((a, b) => b.pWin - a.pWin);
   return enriched;
 }
@@ -1067,7 +1073,7 @@ function computeWinLossAnalysis() {
   let rows = [];
 
   let simulatedSkipped = 0;
-  Object.values(appState.meetings).forEach(m => {
+  recordMeetings().forEach(m => {
     m.races.forEach(r => {
       if (!isMajorMetroCityFixture(r.venue || m.venue, r.classLabel)) return;
       const winner = r.runners.find(x => x.actualPos === 1);
@@ -1091,7 +1097,7 @@ function computeWinLossAnalysis() {
       rows.push({
         state: m.state,
         venue: r.venue || m.venue,
-        raceLabel: `R${r.num} ${r.name}`,
+        raceLabel: `${m.date && m.date !== (appState.live || {}).date ? m.date + " · " : ""}R${r.num} ${r.name}`,
         going: r.going || m.going,
         topPickName: topPick.name,
         winnerName: winner.name,
@@ -1120,82 +1126,207 @@ function computeWinLossAnalysis() {
   };
 }
 
-function captureNextFixturesAndSettle() {
-  let settledCount = 0;
-  Object.values(appState.meetings).forEach(m => {
-    m.races.forEach(r => {
-      if (r.status === "SETTLED") return;
-      // No live results feed exists: this draws a SIMULATED result from the model's own probabilities.
-      // It is flagged so it is shown as simulated and kept out of the W/L record and the optimiser.
-      const scored = scoreRace(m, r).filter(x => !x.scratched);
-      if (!scored.length) return;
-      const roll = Math.random();
-      let cum = 0, winIdx = scored.length - 1;
-      for (let i = 0; i < scored.length; i++) {
-        cum += scored[i].pWin;
-        if (roll <= cum) { winIdx = i; break; }
-      }
-      scored.forEach((sr, idx) => {
-        const orig = r.runners.find(x => x.id === sr.id);
-        if (!orig) return;
-        orig.actualPos = idx === winIdx ? 1 : (idx < winIdx ? idx + 2 : idx + 1);
-        orig.sp = orig.marketOdds;
-        orig.margin = orig.actualPos === 1 ? "0.0L" : `${((orig.actualPos - 1) * 1.1).toFixed(1)}L`;
-      });
-      r.status = "SETTLED";
-      r.simulated = true;
-      r.jump = "Settled (sim)";
-      r.attribution = `SIMULATED settlement of ${r.venue || m.venue} R${r.num} (${r.name}); drawn winner ${scored[winIdx].name} (${money(scored[winIdx].marketOdds)}). Import real results to replace it.`;
-      settledCount++;
+// ---------------------------------------------------------------------------------------------------------------
+// Live daily races (TAB feed, fetched by the native app and handed in through applyLiveData()).
+// ---------------------------------------------------------------------------------------------------------------
+const LONG_PRICE = 51; // stands in for a runner TAB has not priced yet
+const RATING_PRIOR_SD = 2.4;
+const RESULT_NOISE_VAR = 4.0;
+
+function isLive() { return appState.mode === "live"; }
+
+/** Every meeting whose settled races count toward the record: today's plus archived earlier days. */
+function recordMeetings() {
+  return Object.values(appState.meetings).concat(appState.history || []);
+}
+
+/** Display time of a race start, in the phone's own time zone. */
+function jumpLabel(iso) {
+  if (!iso) return "TBA";
+  const d = new Date(iso);
+  if (isNaN(d)) return "TBA";
+  return d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+}
+
+function ratingFor(name) {
+  return (appState.ratings || {})[String(name).toLowerCase()] || null;
+}
+
+/**
+ * Learns from a real result: each finisher's performance is read from where it finished relative to the field's
+ * pre-race ratings (one place ≈ 1.5 rating points), then a Kalman step updates that horse's stored rating.
+ * Runs once per race; the race's own runners keep their pre-race ratings, so the record never sees the result.
+ */
+function learnFromResult(race) {
+  if (race.ratingsApplied) return 0;
+  const field = race.runners.filter(x => !x.scratched && Number.isInteger(x.actualPos) && x.actualPos > 0);
+  if (field.length < 2) return 0;
+  appState.ratings = appState.ratings || {};
+  const meanForm = field.reduce((a, x) => a + x.formScore, 0) / field.length;
+  const mid = (field.length + 1) / 2;
+  field.forEach(x => {
+    const key = String(x.name).toLowerCase();
+    const prev = appState.ratings[key] || { mu: x.formScore, sd: x.kalmanSd || RATING_PRIOR_SD, n: 0, hist: [] };
+    const obs = meanForm + (mid - x.actualPos) * 1.5;
+    const P = prev.sd * prev.sd + 0.15; // a little drift between runs
+    const K = P / (P + RESULT_NOISE_VAR);
+    const mu = prev.mu + K * (obs - prev.mu);
+    appState.ratings[key] = {
+      mu: Number(mu.toFixed(2)),
+      sd: Number(Math.sqrt((1 - K) * P).toFixed(2)),
+      n: prev.n + 1,
+      hist: (prev.hist || []).concat(Number(obs.toFixed(1))).slice(-8),
+      last: race.raceId
+    };
+    x.actualSpeed = Number(obs.toFixed(1));
+    x._kalmanApplied = true;
+  });
+  race.ratingsApplied = true;
+  return field.length;
+}
+
+function buildLiveRunner(lr, prev, settled) {
+  const rating = ratingFor(lr.name);
+  // Ratings are frozen at the first sighting of a race; later refreshes only move prices, scratchings and results.
+  const formScore = prev ? prev.formScore : (rating ? rating.mu : lr.formPrior);
+  const kalmanSd = prev ? prev.kalmanSd : (rating ? rating.sd : RATING_PRIOR_SD);
+  const price = lr.marketOdds || (prev && !prev.noPrice ? prev.marketOdds : null);
+  return {
+    id: lr.id,
+    no: lr.no,
+    name: lr.name,
+    barrier: lr.barrier,
+    weight: lr.weight,
+    jockey: lr.jockey,
+    trainer: lr.trainer,
+    marketOdds: price || LONG_PRICE,
+    noPrice: !price,
+    formScore,
+    kalmanSd,
+    wetPrior: prev ? prev.wetPrior : 0.55, // neutral until a wet-track history exists
+    earlyPace: prev ? prev.earlyPace : 3,
+    gear: lr.gear,
+    tjStrike: lr.last5 ? `Form ${lr.last5}` : "—",
+    scratched: !!lr.scratched,
+    actualPos: settled && Number.isInteger(lr.finishPos) ? lr.finishPos : null,
+    margin: "-",
+    sp: settled && Number.isInteger(lr.finishPos) ? (price || null) : null,
+    actualSpeed: prev ? prev.actualSpeed : null,
+    _kalmanApplied: prev ? !!prev._kalmanApplied : false,
+    history: rating && rating.hist && rating.hist.length ? rating.hist.slice() : [Number(formScore)]
+  };
+}
+
+/** Moves settled races of earlier days into history (kept for the record) and drops their unsettled races. */
+function archiveOldMeetings(today) {
+  appState.history = appState.history || [];
+  Object.entries(appState.meetings).forEach(([key, m]) => {
+    if (m.date === today) return;
+    const settled = m.races.filter(r => r.status === "SETTLED" && !r.simulated);
+    if (settled.length) appState.history.push({ ...m, key, races: settled });
+    delete appState.meetings[key];
+  });
+  // Keep about two months of history so the saved state stays small.
+  appState.history = appState.history.slice(-60);
+}
+
+/** Merges a TAB feed snapshot ({ date, fetchedAt, meetings }) into the app. Returns the number of races. */
+function applyLiveData(live, opts = {}) {
+  if (!live || !Array.isArray(live.meetings)) return 0;
+  if (!isLive()) {
+    // First live data: the bundled sample slate (and its sample record) goes away.
+    appState.mode = "live";
+    appState.meetings = {};
+    appState.fixtureQueue = [];
+    appState.history = [];
+    appState.ratings = appState.ratings || {};
+    appState.engine.weeklySnapshots = [];
+    appState.engine.weeklyCycle = 0;
+    appState.engine.majorOnly = true;
+  }
+  archiveOldMeetings(live.date);
+
+  let races = 0, learned = 0;
+  live.meetings.forEach(lm => {
+    const prevMeeting = appState.meetings[lm.key];
+    const meeting = {
+      state: lm.state, venue: lm.venue, date: lm.date, isMajor: true,
+      going: lm.going, goingClass: lm.goingClass, trackShift: lm.trackShift,
+      rail: lm.rail || "—", weather: lm.weather || "—",
+      races: []
+    };
+    lm.races.forEach(lr => {
+      const prevRace = prevMeeting && prevMeeting.races.find(x => x.raceId === lr.raceId);
+      const settled = lr.status === "SETTLED";
+      const race = {
+        raceId: lr.raceId,
+        num: lr.num,
+        name: lr.name,
+        venue: lm.venue,
+        going: lm.going,
+        goingClass: lm.goingClass,
+        trackShift: lm.trackShift,
+        classLabel: lr.classLabel,
+        distance: lr.distance,
+        startTime: lr.startTime,
+        jump: settled ? "Settled" : lr.status === "ABANDONED" ? "Abandoned" : jumpLabel(lr.startTime),
+        status: lr.status === "ABANDONED" ? "ABANDONED" : settled ? "SETTLED" : "UPCOMING",
+        simScratch: prevRace ? !!prevRace.simScratch : false,
+        simDowngrade: prevRace ? !!prevRace.simDowngrade : false,
+        ratingsApplied: prevRace ? !!prevRace.ratingsApplied : false,
+        attribution: `TAB ${lm.venue} R${lr.num} · ${lr.tabStatus || ""}`.trim(),
+        runners: lr.runners.map(x => buildLiveRunner(x, prevRace && prevRace.runners.find(p => p.id === x.id), settled))
+      };
+      if (race.status === "SETTLED") learned += learnFromResult(race);
+      meeting.races.push(race);
+      races++;
     });
+    appState.meetings[lm.key] = meeting;
+  });
+  // Meetings TAB no longer lists for today are dropped.
+  Object.keys(appState.meetings).forEach(k => {
+    if (!live.meetings.some(m => m.key === k)) delete appState.meetings[k];
   });
 
-  // Promote next major metro/city fixtures from fixtureQueue into active meetings
-  let promotedCount = 0;
-  const remainingQueue = [];
-  appState.fixtureQueue.forEach(item => {
-    if (!isMajorMetroCityFixture(item.venue, item.classLabel)) return;
-    const targetMeeting = appState.meetings[item.state];
-    if (targetMeeting) {
-      // Freeze the existing races' conditions before the meeting header moves to the new fixture.
-      targetMeeting.races.forEach(x => stampRaceConditions(x, targetMeeting));
-      targetMeeting.venue = item.venue;
-      targetMeeting.date = item.date;
-      targetMeeting.going = item.going;
-      targetMeeting.goingClass = item.goingClass;
-      targetMeeting.trackShift = item.trackShift;
-      targetMeeting.rail = item.rail;
-      targetMeeting.weather = item.weather;
-      const exists = targetMeeting.races.some(x => x.raceId === item.raceId);
-      if (!exists) {
-        targetMeeting.races.unshift({
-          raceId: item.raceId,
-          num: item.num,
-          name: item.name,
-          venue: item.venue,
-          going: item.going,
-          goingClass: item.goingClass,
-          trackShift: Number(item.trackShift) || 0,
-          classLabel: item.classLabel,
-          distance: item.distance,
-          jump: item.jump,
-          status: item.status,
-          simScratch: false,
-          simDowngrade: false,
-          attribution: item.attribution,
-          runners: item.runners
-        });
-        promotedCount++;
-      }
-    } else {
-      remainingQueue.push(item);
-    }
+  appState.live = { source: live.source || "TAB", date: live.date, fetchedAt: live.fetchedAt, error: null };
+  appState.engine.lastSyncDate = new Date(live.fetchedAt || Date.now()).toLocaleString("en-AU", {
+    weekday: "short", day: "2-digit", month: "short", hour: "numeric", minute: "2-digit"
   });
-  appState.fixtureQueue = remainingQueue;
-  appState.engine.lastSyncDate = new Date().toLocaleDateString("en-AU", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
-  pulseLatency("Auto-Synced");
-  pushAudit("Daily Fixture & W/L Sync", `Settled ${settledCount} races & promoted ${promotedCount} major metro/city fixtures`);
+  if (!opts.silent) {
+    pulseLatency(`Live · ${races} races`);
+    if (learned) pushAudit("Live results", `Learned from ${learned} finishers; ratings updated`);
+  }
+  saveState();
+  renderAll();
+  return races;
 }
+
+function setLiveError(msg) {
+  appState.live = Object.assign({}, appState.live, { error: String(msg || "Live feed unavailable") });
+  pulseLatency("Feed offline");
+  renderAll();
+}
+
+function requestLiveRefresh() {
+  if (window.ReactNativeWebView) {
+    pulseLatency("Refreshing…");
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: "REFRESH" }));
+  } else {
+    setLiveError("The live TAB feed loads inside the Android app.");
+  }
+}
+
+function liveStatusHtml() {
+  const lv = appState.live || {};
+  if (!isLive()) {
+    return `<strong style="color:var(--amber);">Sample data</strong> · <span class="sub">${lv.error ? esc(lv.error) : "waiting for today's TAB races"}</span>`;
+  }
+  const when = lv.fetchedAt ? new Date(lv.fetchedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }) : "—";
+  return `<strong style="color:var(--accent);">Live · TAB</strong> · <span class="sub">${esc(lv.date || "")} · updated ${esc(when)}${lv.error ? ` · <span style="color:var(--amber);">${esc(lv.error)}</span>` : ""}</span>`;
+}
+
+window.parlineApplyLive = (live) => { try { applyLiveData(live); } catch (e) { setLiveError(e.message); } };
+window.parlineLiveError = (msg) => setLiveError(msg);
 
 function runWeeklyOptimizationLoop() {
   const wl = computeWinLossAnalysis();
@@ -1283,6 +1414,7 @@ function computeHighConfidenceBand(scoredRunners, placeSpots = 3) {
   for (let i = 0; i < active.length; i++) {
     for (let j = i + 1; j < active.length; j++) {
       const a = active[i], b = active[j];
+      if (a.noPrice || b.noPrice) continue; // a Dutch needs two real prices
       const dutchProb = Math.min(0.99, (a.pWin || 0) + (b.pWin || 0));
       if (dutchProb >= 0.80 && dutchProb <= 0.99) {
         const dutchOdds = 1 / Math.max(1 / Math.max(a.marketOdds, 1.01) + 1 / Math.max(b.marketOdds, 1.01), 1e-4);
@@ -1357,7 +1489,7 @@ function renderTopBar() {
   document.getElementById("engineVersionBadge").textContent = appState.engine.version;
   const stateBar = document.getElementById("stateBar");
   stateBar.innerHTML = Object.keys(appState.meetings).map(st => `
-    <button class="state-btn ${ui.state === st ? "active" : ""}" onclick="selectState(${jsArg(st)})">${esc(st)}</button>
+    <button class="state-btn ${ui.state === st ? "active" : ""}" onclick="selectState(${jsArg(st)})" title="${esc(appState.meetings[st].venue)}">${esc(st)}</button>
   `).join("");
 
   const m = appState.meetings[ui.state];
@@ -1409,9 +1541,9 @@ function renderFixturesTab(m) {
     ${hcBanner}
     <div class="feed-bar">
       <div>
-        <strong style="color:var(--accent);">Major Metro/City Only</strong> · <span class="sub">Synced ${appState.engine.lastSyncDate}</span>
+        ${liveStatusHtml()}
       </div>
-      <button class="sync-btn" onclick="captureNextFixturesAndSettle()">⟳ Sync Next & Settle</button>
+      <button class="sync-btn" onclick="requestLiveRefresh()">⟳ Refresh</button>
     </div>
     <div class="card">
       <div class="card-header">
@@ -1459,8 +1591,8 @@ function renderCard(m, r) {
         <div class="prob-grid">
           <div class="stat-cell"><label>Win ± SD</label><span>${(run.pWin * 100).toFixed(1)}% <small style="color:var(--text-dim);">±${(run.sd * 100).toFixed(1)}</small></span></div>
           <div class="stat-cell"><label>Place</label><span>${(run.pPlace * 100).toFixed(1)}%</span></div>
-          <div class="stat-cell"><label>Fair / Mkt</label><span>$${run.fairOdds.toFixed(2)} / $${run.marketOdds.toFixed(2)}</span></div>
-          <div class="stat-cell"><label>Min / EV</label><span style="color:${evColor};">$${run.minPrice.toFixed(2)} (${run.ev >= 0 ? "+" : ""}${(run.ev * 100).toFixed(0)}%)</span></div>
+          <div class="stat-cell"><label>Fair / Mkt</label><span>$${run.fairOdds.toFixed(2)} / ${run.noPrice ? "no price" : money(run.marketOdds)}</span></div>
+          <div class="stat-cell"><label>Min / EV</label><span style="color:${run.noPrice ? "var(--text-muted)" : evColor};">$${run.minPrice.toFixed(2)} (${run.noPrice ? "—" : `${run.ev >= 0 ? "+" : ""}${(run.ev * 100).toFixed(0)}%`})</span></div>
         </div>
       </div>
     `;
@@ -1624,15 +1756,15 @@ function renderWinLossAndOptTab() {
 
     <div class="card">
       <div class="card-title" style="margin-bottom:6px;">Automated Daily Fixture & Weekly Optimisation Loop</div>
-      <div class="sub" style="margin-bottom:8px;">Settles completed races, loads upcoming major metro/city fixtures, and feeds W/L residuals back into weekly parameters.</div>
+      <div class="sub" style="margin-bottom:8px;">Loads today's metro/city races from TAB, settles them from real results, learns horse ratings from each result and tunes the blend weekly.</div>
       <div class="action-grid">
         <button class="action-btn primary" onclick="runWeeklyOptimizationLoop()">
           ↻ Analyse W/L & Return Weekly Optimisation Data
           <small>Updates Kalman μ ± sd, wForm (${appState.engine.wForm.toFixed(2)}), Temp T (${appState.engine.temperature.toFixed(2)}) & Weekly Snapshot</small>
         </button>
-        <button class="action-btn" onclick="captureNextFixturesAndSettle()">
-          ⟳ Sync Next Fixtures & W/L
-          <small>Advances major metro/city cards</small>
+        <button class="action-btn" onclick="requestLiveRefresh()">
+          ⟳ Refresh Live TAB Races
+          <small>Prices, scratchings and results; finished races update ratings automatically</small>
         </button>
         <button class="action-btn" onclick="toggleMajorFilter()">
           ${appState.engine.majorOnly ? "✓ Major Metro/City Only" : "All Venues"}
@@ -1681,6 +1813,17 @@ function renderWeeklyHistoryTab() {
 function renderAll() {
   if (!appState.meetings[ui.state]) ui.state = Object.keys(appState.meetings)[0];
   const m = appState.meetings[ui.state];
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === ui.tab));
+  if (!m) {
+    document.getElementById("stateBar").innerHTML = "";
+    document.getElementById("meetingStrip").innerHTML = `<div class="sub">No metro/city meetings today</div>`;
+    const main = document.getElementById("mainContent");
+    main.innerHTML = (ui.tab === "results") ? renderWinLossAndOptTab()
+      : (ui.tab === "record") ? renderWeeklyHistoryTab()
+      : `<div class="feed-bar"><div>${liveStatusHtml()}</div><button class="sync-btn" onclick="requestLiveRefresh()">⟳ Refresh</button></div>` +
+        renderEmpty("TAB lists no metro or major city race meetings for today.");
+    return;
+  }
   if (!m.races[ui.raceIndex]) ui.raceIndex = 0;
   renderTopBar();
   const r = m.races[ui.raceIndex];
@@ -1737,7 +1880,8 @@ function closeImportModal() { document.getElementById("importModal").classList.r
 function resetToDefaultData() {
   appState = normaliseState(cloneDefaults());
   saveState();
-  document.getElementById("importStatus").textContent = "Reset to v0.7 default metro/city fixtures & W/L history.";
+  document.getElementById("importStatus").textContent = "Reset: ratings and record cleared. Today's live races reload on the next refresh.";
+  requestLiveRefresh();
   renderAll();
 }
 function num(v, fallback) {
@@ -1891,6 +2035,8 @@ async function processUploadedFiles() {
 }
 
 appState = loadSavedState();
+const LIVE_DATA = /*__LIVE_DATA__*/null;
+if (LIVE_DATA) { try { applyLiveData(LIVE_DATA, { silent: true }); } catch (e) {} }
 renderAll();
 </script>
 </body>

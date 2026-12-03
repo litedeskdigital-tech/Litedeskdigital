@@ -1,0 +1,61 @@
+name: Parline app update (EAS Update)
+
+# Publishes parline-metro-tipping/ JavaScript as an over-the-air update on channel "preview". Installed APKs of
+# the same runtime version (the app version in app.json, 1.1.0 and later) download it in the background and use
+# it on the next launch. Runs on pushes to main that change the app's JavaScript, or by hand.
+#
+# A change to native modules or app.json needs a new APK instead: bump expo.version and android.versionCode and
+# run "Parline APK (EAS)". An update published for an old runtime version never reaches newer APKs, and vice versa.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "parline-metro-tipping/App.js"
+      - "parline-metro-tipping/src/**"
+      - "parline-metro-tipping/web/**"
+      - "parline-metro-tipping/parlineHtml.js"
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "What changed (shown on the EAS Update page)"
+        type: string
+        default: "App update"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parline-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: parline-metro-tipping
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: parline-metro-tipping/package-lock.json
+      - run: npm ci
+      - name: Page and TAB client checks
+        run: node scripts/build-html.cjs && git diff --exit-code -- parlineHtml.js && node scripts/tab-test.mjs
+      - name: Expo login (token, else device login)
+        uses: ./.github/actions/expo-login
+        with:
+          github-token: ${{ github.token }}
+      - name: Publish update
+        env:
+          MESSAGE: ${{ inputs.message || github.event.head_commit.message }}
+        run: |
+          [ -n "$EXPO_TOKEN" ] || unset EXPO_TOKEN
+          npx -y eas-cli@latest update --channel preview --platform android --non-interactive \
+            --message "$(printf '%s' "$MESSAGE" | head -1 | cut -c1-200)"
