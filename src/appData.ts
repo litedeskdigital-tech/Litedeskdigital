@@ -31,6 +31,8 @@ export const COMP_NAMES: Record<string, string> = {
 export const REFRESH_MINUTES = 30;
 const FIXTURE_HOURS = 48;
 const RESULT_HOURS = 24;
+/** A game that has kicked off stays in the fixture list this long (or until its result is in), so the app can show it live. */
+const LIVE_HOURS = 3;
 
 export type AppTeam = {
   id: string;
@@ -57,6 +59,8 @@ export type AppFixture = {
   date: string;
   kickoff?: string;
   localTime?: string;
+  /** Kick-off has passed and no result is in yet: the app looks up the live score. */
+  kickedOff?: boolean;
   stage: string;
   home: AppTeam;
   away: AppTeam;
@@ -161,6 +165,14 @@ function summarise(log: LoggedPrediction[]): RecordSummary {
   };
 }
 
+/** Kicked off within the last LIVE_HOURS (games without a kick-off time: on today's date). */
+function inPlayWindow(m: Match, now: string): boolean {
+  if (!m.kickoff) return m.date === now.slice(0, 10);
+  const k = Date.parse(m.kickoff);
+  const t = Date.parse(now);
+  return k <= t && t - k <= LIVE_HOURS * 3_600_000;
+}
+
 function inWindow(m: Match, now: string, hours: number, forward: boolean): boolean {
   const t = Date.parse(now);
   const edge = t + (forward ? 1 : -1) * hours * 3_600_000;
@@ -193,7 +205,7 @@ export function buildAppData({ matches, log, events, model, params, players, new
   const sortKey = (m: Match) => m.kickoff ?? `${m.date}T${m.localTime ?? "12:00"}`;
 
   const fixtures: AppFixture[] = matches
-    .filter((m) => shown.has(m.comp) && !isPlayed(m) && inWindow(m, now, FIXTURE_HOURS, true) && beforeKickoff(m, now))
+    .filter((m) => shown.has(m.comp) && !isPlayed(m) && (beforeKickoff(m, now) ? inWindow(m, now, FIXTURE_HOURS, true) : inPlayWindow(m, now)))
     .sort((a, b) => order(a.comp) - order(b.comp) || (sortKey(a) < sortKey(b) ? -1 : 1))
     .flatMap((m) => {
       const firstLeg =
@@ -212,6 +224,7 @@ export function buildAppData({ matches, log, events, model, params, players, new
           date: m.date,
           kickoff: m.kickoff,
           localTime: m.localTime,
+          kickedOff: beforeKickoff(m, now) ? undefined : true,
           stage: m.stage,
           home: team(model, m.home, m.date, mu),
           away: team(model, m.away, m.date, mu),

@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { fetchLive, inPlay, LIVE_WINDOW_MS } from './live';
 
 /**
  * The model publishes one JSON file every 30 minutes: committed to the repo, and also served by GitHub Pages.
@@ -26,6 +27,13 @@ const SOURCES = [
   'https://litedeskdigital-tech.github.io/Litedeskdigital/data/app.json',
 ];
 const POLL_MS = 30 * 60 * 1000;
+/** While a game is on, live scores are checked this often (and on every pull-to-refresh). */
+const LIVE_POLL_MS = 60 * 1000;
+/** Optional football-data.org key baked in at build time; without it the live sources are UEFA and ESPN. */
+const ORG_KEY = process.env.EXPO_PUBLIC_FOOTBALL_DATA_KEY;
+const kickMs = (f) => Date.parse(f.kickoff ?? `${f.date}T12:00:00Z`);
+const anyLiveWindow = (fixtures, now = Date.now()) =>
+  fixtures.some((f) => kickMs(f) <= now + 15 * 60 * 1000 && kickMs(f) >= now - LIVE_WINDOW_MS);
 /** UEFA's club competitions: listed first, each with its own colour stripe. */
 const UEFA = ['cl', 'el', 'ecl'];
 const rank = (comp) => UEFA.indexOf(comp) >>> 0;
@@ -169,7 +177,41 @@ function Report({ f, c }) {
   );
 }
 
-function FixtureCard({ f, open, onToggle, c }) {
+function LiveBanner({ f, lv, c }) {
+  if (!lv) {
+    return f.kickedOff ? (
+      <Text style={[styles.small, { color: c.muted }]}>Kicked off · pull down for the live score</Text>
+    ) : null;
+  }
+  const p = f.prediction;
+  const s = lv.score ?? { home: 0, away: 0 };
+  if (lv.state === 'ft') {
+    const out = s.home > s.away ? 'home' : s.home < s.away ? 'away' : 'draw';
+    const hit = p.winner.side === out;
+    return (
+      <View style={[styles.live, { borderColor: c.line }]}>
+        <Text style={[styles.liveScore, { color: c.text }]}>FT {s.home} – {s.away}</Text>
+        <Text style={{ color: hit ? c.good : c.bad, fontWeight: '700' }}>{hit ? '✓ pick won' : '✗ pick missed'}</Text>
+      </View>
+    );
+  }
+  const now = inPlay(p.xgHome, p.xgAway, s, lv.minute);
+  return (
+    <View style={[styles.live, { borderColor: c.bad }]}>
+      <View style={styles.pickRow}>
+        <Text style={[styles.liveScore, { color: c.text }]}>
+          <Text style={{ color: c.bad }}>● </Text>
+          {lv.state === 'ht' ? 'HT' : `${lv.minute ?? ''}'`} {s.home} – {s.away}
+        </Text>
+        <Text style={[styles.small, { color: c.muted }]}>live · {lv.source}</Text>
+      </View>
+      <Text style={[styles.small, { color: c.muted }]}>Chances now (pre-match below)</Text>
+      <ProbBar h={now.home} d={now.draw} a={now.away} c={c} />
+    </View>
+  );
+}
+
+function FixtureCard({ f, lv, open, onToggle, c }) {
   const p = f.prediction;
   const w = p.winner;
   const pick = w.side === 'home' ? f.home.short : f.away.short;
@@ -192,6 +234,7 @@ function FixtureCard({ f, open, onToggle, c }) {
         <Text style={[styles.comp, { color: c.accent }]}>{f.compName}</Text>
         <Text style={[styles.small, { color: c.muted }]}>{when(f)}</Text>
       </View>
+      <LiveBanner f={f} lv={lv} c={c} />
       {[
         [f.home, p.pHomeCi],
         [f.away, p.pAwayCi],
@@ -336,6 +379,8 @@ function Main() {
   const [open, setOpen] = useState({});
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  const [live, setLive] = useState({});
+  const [liveAt, setLiveAt] = useState(null);
   const [updateReady, setUpdateReady] = useState(false);
   const updateReadyRef = useRef(false);
   const dataRef = useRef(null);
@@ -382,6 +427,19 @@ function Main() {
     }
   }, []);
 
+  // Live scores straight from the live feeds, for games around kick-off; the model's feed only changes every half hour.
+  const refreshLive = useCallback(async () => {
+    const d = dataRef.current;
+    if (!d) return;
+    try {
+      const next = await fetchLive(d.fixtures, Date.now(), ORG_KEY);
+      setLive(next);
+      setLiveAt(new Date());
+    } catch {
+      // Keep the last live picture; the next pull or minute tries again.
+    }
+  }, []);
+
   // New app code published with EAS Update: downloaded in the background, applied on restart.
   const checkForAppUpdate = useCallback(async () => {
     if (__DEV__ || !Updates.isEnabled || updateReadyRef.current) return;
@@ -399,7 +457,7 @@ function Main() {
 
   useEffect(() => {
     if (!hydrated) return;
-    refresh();
+    refresh().then(refreshLive);
     checkForAppUpdate();
     const timer = setInterval(() => {
       refresh();
@@ -407,20 +465,28 @@ function Main() {
     }, POLL_MS);
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
-      refresh();
+      refresh().then(refreshLive);
       checkForAppUpdate();
     });
+    // Every minute while a game is on (or about to start), and only while the app is open.
+    const liveTimer = setInterval(() => {
+      const d = dataRef.current;
+      if (AppState.currentState === 'active' && d && anyLiveWindow(d.fixtures)) refreshLive();
+    }, LIVE_POLL_MS);
     return () => {
       clearInterval(timer);
+      clearInterval(liveTimer);
       sub.remove();
     };
-  }, [hydrated, refresh, checkForAppUpdate]);
+  }, [hydrated, refresh, refreshLive, checkForAppUpdate]);
 
+  // Pull to refresh: the latest model feed, then live scores and in-play odds for anything on now.
   const onPull = useCallback(async () => {
     setRefreshing(true);
     await refresh();
+    await refreshLive();
     setRefreshing(false);
-  }, [refresh]);
+  }, [refresh, refreshLive]);
 
   const comps = useMemo(() => {
     if (!data) return [];
@@ -441,7 +507,7 @@ function Main() {
   const fixtures = data ? keep(data.fixtures) : [];
   const results = data ? keep(data.results) : [];
   const status = data
-    ? `Updated ${ago(data.generatedAt)} · next refresh ~${new Date(data.nextRefresh).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}${error ? ' · offline, showing saved data' : ''}`
+    ? `Updated ${ago(data.generatedAt)} · next refresh ~${new Date(data.nextRefresh).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}${liveAt && Object.keys(live).length ? ` · live ${liveAt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : ''}${error ? ' · offline, showing saved data' : ''}`
     : error
       ? `Could not load predictions (${error}). Pull to retry.`
       : 'Loading…';
@@ -478,13 +544,14 @@ function Main() {
         <ModelTab d={data} c={c} />
       ) : (
         <FlatList
+          extraData={live}
           data={tab === 'fixtures' ? fixtures : results}
           keyExtractor={(x) => x.id}
           contentContainerStyle={styles.list}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onPull} tintColor={c.accent} />}
           renderItem={({ item }) =>
             tab === 'fixtures' ? (
-              <FixtureCard f={item} c={c} open={!!open[item.id]} onToggle={() => setOpen((o) => ({ ...o, [item.id]: !o[item.id] }))} />
+              <FixtureCard f={item} lv={live[item.id]} c={c} open={!!open[item.id]} onToggle={() => setOpen((o) => ({ ...o, [item.id]: !o[item.id] }))} />
             ) : (
               <ResultCard r={item} c={c} />
             )
@@ -552,5 +619,7 @@ const styles = StyleSheet.create({
   barTrack: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden' },
   barValue: { width: 44, textAlign: 'right', fontSize: 12, fontWeight: '600' },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  live: { borderWidth: 1, borderRadius: 8, padding: 8, gap: 4 },
+  liveScore: { fontSize: 18, fontWeight: '800' },
   score: { fontSize: 22, fontWeight: '800' },
 });
