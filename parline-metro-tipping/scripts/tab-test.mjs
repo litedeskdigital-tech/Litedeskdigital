@@ -40,6 +40,34 @@ await assert.rejects(
   /only available from Australian connections/,
 );
 
+// --- Ladbrokes (primary source; works outside Australia) and the combined source with TAB fallback ---
+const { fetchDailyRacesLadbrokes, paceFromLabel } = await import('../src/ladbrokes.js');
+const { fetchLiveRaces } = await import('../src/live.js');
+const { isMajorVenue } = await import('../src/tab.js');
+const { mockLadbrokes } = createRequire(import.meta.url)('./fixtures/ladbrokes-mock.cjs');
+const lad = await fetchDailyRacesLadbrokes({ date, fetchImpl: mockLadbrokes(date) });
+assert.equal(lad.source, 'Ladbrokes');
+assert.deepEqual(lad.meetings.map((m) => [m.key, m.venue]), [['NSW', 'Randwick Kensington']], 'country and harness filtered');
+const [l1, l2] = lad.meetings[0].races;
+assert.equal(l1.status, 'SETTLED');
+assert.equal(l1.runners.find((r) => r.finishPos === 1).name, 'Cove');
+assert.equal(l2.status, 'UPCOMING');
+assert.equal(l2.classLabel, 'Bm64');
+assert.equal(l2.runners.length, 5, 'non-primary market rows dropped');
+assert.equal(l2.runners.find((r) => r.name === 'Fern').scratched, true);
+assert.equal(l2.runners.find((r) => r.name === 'Hush').marketOdds, null);
+assert.equal(lad.meetings[0].going, 'Soft 5', 'going from the next open race');
+assert.equal(paceFromLabel('Leader'), 1);
+assert.equal(paceFromLabel('invalid settling lengths'), 3);
+assert.ok(isMajorVenue('Randwick-Kensington') && isMajorVenue('SANDOWN-LAKESIDE') && !isMajorVenue('Mudgee'));
+// Ladbrokes down → TAB answers; both down → one combined message.
+const viaTab = await fetchLiveRaces({ date, fetchImpl: async (url, o) => (url.includes('ladbrokes')
+  ? { ok: false, status: 503, text: async () => '' } : mockTab(date)(url, o)) });
+assert.equal(viaTab.source, 'TAB');
+await assert.rejects(fetchLiveRaces({ date, fetchImpl: async () => ({ ok: false, status: 503, text: async () => '' }) }),
+  /No race feed reachable \(Ladbrokes: Ladbrokes HTTP 503; TAB: TAB HTTP 503\)/);
+console.log(`ladbrokes ok: ${lad.meetings[0].races.length} races; fallback ok`);
+
 // Fixed timestamp so the committed fixture is reproducible (CI checks it is up to date).
 fs.writeFileSync(path.join(here, 'fixtures', 'live-sample.json'),
   JSON.stringify({ ...live, fetchedAt: `${date}T00:00:00.000Z` }, null, 1));
