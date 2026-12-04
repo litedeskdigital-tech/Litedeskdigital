@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.litedeskdigital.uclmatchmodel",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#0B1F4D",
         "foregroundImage": "./assets/android-icon-foreground.png",

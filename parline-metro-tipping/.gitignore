@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+.export-check/
+.eas-build.json
+*.apk
+*.aab
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+android/
+ios/
