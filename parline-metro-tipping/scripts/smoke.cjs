@@ -12,7 +12,8 @@ const shotArg = process.argv.indexOf('--screenshot');
 const failures = [];
 
 (async () => {
-  const browser = await chromium.launch();
+  // PW_CHANNEL=chrome uses the runner's preinstalled Google Chrome (CI), skipping a browser download.
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const page = await browser.newPage({ viewport: { width: 400, height: 860 } });
   page.on('pageerror', (e) => failures.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') failures.push(`console: ${m.text()}`); });

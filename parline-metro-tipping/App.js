@@ -5,7 +5,7 @@ import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { PARLINE_HTML } from './parlineHtml';
-import { fetchDailyRaces, racingDate } from './src/tab';
+import { fetchLiveRaces, racingDate } from './src/live.js';
 
 const STORAGE_KEY = '@parline_v08_persisted_state';
 const LIVE_KEY = '@parline_live_feed';
@@ -64,7 +64,7 @@ export default function App() {
     if (inFlight.current) return;
     inFlight.current = true;
     try {
-      const live = await fetchDailyRaces({ date: racingDate() });
+      const live = await fetchLiveRaces({ date: racingDate() });
       const json = JSON.stringify(live);
       AsyncStorage.setItem(LIVE_KEY, json).catch(() => {});
       inject(`window.parlineApplyLive(${safeLiteral(json)})`);

@@ -57,5 +57,5 @@ jobs:
           MESSAGE: ${{ inputs.message || github.event.head_commit.message }}
         run: |
           [ -n "$EXPO_TOKEN" ] || unset EXPO_TOKEN
-          npx -y eas-cli@latest update --channel preview --platform android --non-interactive \
+          npx -y eas-cli@latest update --channel preview --environment preview --platform android --non-interactive \
             --message "$(printf '%s' "$MESSAGE" | head -1 | cut -c1-200)"

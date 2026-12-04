@@ -21,8 +21,18 @@ export const MAJOR_VENUES = new Set([
   'EAGLE FARM', 'DOOMBEN',
   'MORPHETTVILLE', 'MORPHETTVILLE PARKS',
   'ASCOT', 'BELMONT', 'BELMONT PARK',
-  'BALLARAT',
+  'BALLARAT', 'KENSINGTON', 'RANDWICK KENSINGTON',
 ]);
+
+/**
+ * True for a metro or major city track. Feeds spell venues differently ("RANDWICK", "Randwick-Kensington",
+ * "Sandown-Lakeside"), so names are compared with hyphens as spaces and on whole words.
+ */
+export function isMajorVenue(name) {
+  const n = ` ${String(name || '').toUpperCase().replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim()} `;
+  for (const v of MAJOR_VENUES) if (n.includes(` ${v} `)) return true;
+  return false;
+}
 const STATES = new Set(['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT']);
 
 /** Today's racing date in Sydney (TAB's racing day), as YYYY-MM-DD. */
@@ -76,7 +86,7 @@ const num = (v, d = null) => {
 
 /** "Good 4", "Soft 6", "Heavy 8" → going label, CSS class and the model's track shift (0 good … -3 heavy). */
 export function parseGoing(raw) {
-  const s = String(raw || '').trim();
+  const s = String(raw || '').trim().replace(/([A-Za-z])(\d)/, '$1 $2'); // "Good4" → "Good 4"
   if (!s) return { going: 'TBA', goingClass: 'going-good', trackShift: 0 };
   const label = s.replace(/^(\w)(\w*)/, (_, a, b) => a.toUpperCase() + b.toLowerCase());
   const rating = num((s.match(/(\d+)/) || [])[1]);
@@ -176,7 +186,7 @@ export async function fetchDailyRaces({ date = racingDate(), fetchImpl = fetch, 
   const meetings = (Array.isArray(list?.meetings) ? list.meetings : [])
     .filter((m) => (m.raceType || m.meetingType) === 'R')
     .filter((m) => STATES.has(String(m.location || '').toUpperCase()))
-    .filter((m) => !onlyMajor || MAJOR_VENUES.has(String(m.meetingName || '').toUpperCase()));
+    .filter((m) => !onlyMajor || isMajorVenue(m.meetingName));
 
   const keysUsed = new Set();
   const out = await mapLimit(meetings, 2, async (m) => {
