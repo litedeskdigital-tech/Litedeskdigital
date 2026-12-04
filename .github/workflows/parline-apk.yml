@@ -49,9 +49,12 @@ jobs:
           node scripts/tab-test.mjs
           git diff --exit-code -- scripts/fixtures/live-sample.json || { echo "::error::live-sample.json is stale: run node scripts/tab-test.mjs"; exit 1; }
       - name: Smoke test
+        # Uses the runner's preinstalled Google Chrome: `playwright install --with-deps` hung on the Ubuntu mirror.
+        timeout-minutes: 5
+        env:
+          PW_CHANNEL: chrome
         run: |
           npm i --no-save playwright@1
-          npx playwright install --with-deps chromium
           node scripts/smoke.cjs
       - name: Android bundle gate
         run: npx expo export --platform android --output-dir "$RUNNER_TEMP/export" | tee "$RUNNER_TEMP/export.log" && grep -q "Android Bundled" "$RUNNER_TEMP/export.log"
