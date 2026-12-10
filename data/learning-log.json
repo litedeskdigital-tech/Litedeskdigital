@@ -1559,5 +1559,40 @@
   "reason": "calibration within bounds",
   "paramsVersion": 3,
   "driftZ": 1.5691410330418054
+ },
+ {
+  "at": "2026-12-10",
+  "kind": "tuned",
+  "reason": "calibration slip: last 200 predictions log loss 1.060 vs expected 0.983 (z=2.16)",
+  "paramsVersion": 4,
+  "before": {
+   "all": {
+    "n": 15105,
+    "logLoss": 0.9936467662772575,
+    "brier": 0.5923841616688902,
+    "accuracy": 0.5189672293942403
+   },
+   "cl": {
+    "n": 507,
+    "logLoss": 0.8931491513963709,
+    "brier": 0.522626880958199,
+    "accuracy": 0.6055226824457594
+   }
+  },
+  "after": {
+   "all": {
+    "n": 15105,
+    "logLoss": 0.9912511350879536,
+    "brier": 0.5907252736578146,
+    "accuracy": 0.5213505461767627
+   },
+   "cl": {
+    "n": 507,
+    "logLoss": 0.8928370004407836,
+    "brier": 0.5223817529167439,
+    "accuracy": 0.5976331360946746
+   }
+  },
+  "driftZ": 2.156245651814461
  }
 ]
