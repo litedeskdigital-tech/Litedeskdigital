@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.litedeskdigital.parlinemetrotipping",
-      "versionCode": 3,
+      "versionCode": 4,
       "permissions": [],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -41,7 +41,7 @@
     "updates": {
       "url": "https://u.expo.dev/c02fc4b2-7ef5-4af6-9cb0-e0f4b369d971",
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 8000
     }
   }
 }
