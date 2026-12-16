@@ -1,8 +1,8 @@
 # Model report
 
-Generated 2026-12-15. Ratings include results up to 2026-12-14. Parameter set v4 (tuned 2026-12-10).
+Generated 2026-12-16. Ratings include results up to 2026-12-14. Parameter set v4 (tuned 2026-12-10).
 
-Sources: openfootball cl 2023-24, openfootball cl 2024-25, openfootball cl 2025-26, openfootball en.1 2023-24, openfootball en.2 2023-24, openfootball es.1 2023-24, openfootball de.1 2023-24, openfootball it.1 2023-24, openfootball fr.1 2023-24, openfootball pt.1 2023-24, openfootball nl.1 2023-24, openfootball at.1 2023-24, openfootball en.1 2024-25, openfootball en.2 2024-25, openfootball en.3 2024-25, openfootball es.1 2024-25, openfootball de.1 2024-25, openfootball it.1 2024-25, openfootball fr.1 2024-25, openfootball pt.1 2024-25, openfootball nl.1 2024-25, openfootball at.1 2024-25, openfootball be.1 2024-25, openfootball tr.1 2024-25, openfootball sco.1 2024-25, openfootball gr.1 2024-25, openfootball en.1 2025-26, openfootball en.2 2025-26, openfootball en.3 2025-26, openfootball es.1 2025-26, openfootball de.1 2025-26, openfootball it.1 2025-26, openfootball fr.1 2025-26, openfootball pt.1 2025-26, openfootball nl.1 2025-26, openfootball at.1 2025-26, openfootball be.1 2025-26, openfootball tr.1 2025-26, openfootball sco.1 2025-26, openfootball gr.1 2025-26, openfootball en.1 2026-27, openfootball en.2 2026-27, openfootball es.1 2026-27, openfootball de.1 2026-27, openfootball it.1 2026-27, openfootball fr.1 2026-27, openfootball pt.1 2026-27, openfootball nl.1 2026-27, 30 provisional hand-entered CL rows, UEFA matches: 816 rows, 1 clubs skipped (see data/uefa-import.json), football-data.co.uk: 39 files, 1998 league results this season, UEFA player stats 2026-27: 2075 players from 107 clubs, 1 clubs unmapped (see data/uefa-teams.json).
+Sources: openfootball cl 2023-24, openfootball cl 2024-25, openfootball cl 2025-26, openfootball en.1 2023-24, openfootball en.2 2023-24, openfootball es.1 2023-24, openfootball de.1 2023-24, openfootball it.1 2023-24, openfootball fr.1 2023-24, openfootball pt.1 2023-24, openfootball nl.1 2023-24, openfootball at.1 2023-24, openfootball en.1 2024-25, openfootball en.2 2024-25, openfootball en.3 2024-25, openfootball es.1 2024-25, openfootball de.1 2024-25, openfootball it.1 2024-25, openfootball fr.1 2024-25, openfootball pt.1 2024-25, openfootball nl.1 2024-25, openfootball at.1 2024-25, openfootball be.1 2024-25, openfootball tr.1 2024-25, openfootball sco.1 2024-25, openfootball gr.1 2024-25, openfootball en.1 2025-26, openfootball en.2 2025-26, openfootball en.3 2025-26, openfootball es.1 2025-26, openfootball de.1 2025-26, openfootball it.1 2025-26, openfootball fr.1 2025-26, openfootball pt.1 2025-26, openfootball nl.1 2025-26, openfootball at.1 2025-26, openfootball be.1 2025-26, openfootball tr.1 2025-26, openfootball sco.1 2025-26, openfootball gr.1 2025-26, openfootball en.1 2026-27, openfootball en.2 2026-27, openfootball es.1 2026-27, openfootball de.1 2026-27, openfootball it.1 2026-27, openfootball fr.1 2026-27, openfootball pt.1 2026-27, openfootball nl.1 2026-27, 30 provisional hand-entered CL rows, UEFA matches: 816 rows, 1 clubs skipped (see data/uefa-import.json), football-data.co.uk: 16 files, 1998 league results this season, UEFA player stats 2026-27: 2075 players from 107 clubs, 1 clubs unmapped (see data/uefa-teams.json).
 
 - Model vs bookmaker closing odds (football-data.co.uk), 587 matches: model log loss 0.991, market 0.976 (lower is better).
 
@@ -40,7 +40,7 @@ Conference League only:
 
 ## Walk-forward backtest (all history)
 
-all 15264 matches log loss 0.991, accuracy 52%; Champions League 507 matches log loss 0.893, accuracy 60%
+all 15268 matches log loss 0.991, accuracy 52%; Champions League 507 matches log loss 0.893, accuracy 60%
 
 ## Learning
 
@@ -79,47 +79,44 @@ all 15264 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2026-12-17 | ecl | Kauno Žalgiris v Freiburg | 7% / 13% / 81% | Freiburg 81% (64%–94%) ★ | Freiburg by 3+ | 0–2 | Vincenzo Grifo 41% |
 | 2026-12-17 | ecl | Lugano v Sint-Truidense VV | 42% / 21% / 37% | Lugano 42% (23%–63%) | Draw | 1–1 | Samed Baždar 24% |
 | 2026-12-17 | ecl | Midtjylland v Hajduk Split | 73% / 16% / 11% | Midtjylland 73% (53%–90%) ★ | Midtjylland by 3+ | 2–0 | Mileta Rajovic 29% |
-| 2026-12-17 | ecl | Nordsjælland v KuPS Kuopio | 87% / 9% / 3% | Nordsjælland 87% (73%–97%) ★ | Nordsjælland by 3+ | 2–0 | Ibrahim Adel 53% |
+| 2026-12-17 | ecl | Nordsjælland v KuPS Kuopio | 88% / 9% / 3% | Nordsjælland 88% (73%–97%) ★ | Nordsjælland by 3+ | 2–0 | Ibrahim Adel 53% |
 | 2026-12-17 | ecl | Pafos v Heart of | 45% / 23% / 32% | Pafos 45% (27%–64%) | Draw | 1–1 | Anderson 22% |
 | 2026-12-17 | ecl | Panathinaikos v Brighton & | 24% / 24% / 53% | Brighton & 53% (38%–69%) | Brighton & by 1 | 0–1 | Ibrahim Osman 24% |
 | 2026-12-17 | ecl | Sporting Clube v Egnatia | 75% / 15% / 10% | Sporting Clube 75% (59%–90%) ★ | Sporting Clube by 3+ | 2–0 | Ricardo Horta 34% |
 | 2026-12-17 | ecl | Univ. Craiova v Copenhagen | 33% / 24% / 44% | Copenhagen 44% (24%–67%) | Draw | 1–1 | Assad Al Hamlawi 25% |
-| 2026-12-15 | en.3 | Barnsley v Milton Keynes | 39% / 21% / 39% | Barnsley 39% (22%–58%) | Draw | 1–1 | – |
-| 2026-12-15 | en.3 | Doncaster Rovers v Oxford United | 23% / 24% / 53% | Oxford United 53% (38%–70%) | Oxford United by 1 | 0–1 | – |
-| 2026-12-15 | en.3 | Peterborough United v Notts County | 46% / 24% / 30% | Peterborough United 46% (29%–63%) | Draw | 1–0 | – |
 | 2026-12-16 | gr.1 | Atromitos v AEK Athen | 19% / 21% / 60% | AEK Athen 60% (44%–77%) | AEK Athen by 1 | 0–1 | Luka Jović 26% |
-| 2026-12-18 | en.2 | West Bromwich v Sheffield United | 47% / 24% / 29% | West Bromwich 47% (33%–62%) | Draw | 1–0 | – |
+| 2026-12-18 | en.2 | West Bromwich v Sheffield United | 47% / 24% / 29% | West Bromwich 47% (33%–62%) | Draw | 1–1 | – |
 | 2026-12-18 | nl.1 | Telstar v Willem II | 59% / 20% / 21% | Telstar 59% (42%–76%) | Telstar by 1 | 1–0 | – |
 | 2026-12-19 | de.1 | Union Berlin v Hoffenheim | 28% / 21% / 52% | Hoffenheim 52% (36%–69%) | Hoffenheim by 1 | 1–2 | Fisnik Asllani 33% |
 | 2026-12-19 | de.1 | FSV Mainz v Köln | 49% / 22% / 29% | FSV Mainz 49% (33%–65%) | Draw | 1–1 | – |
 | 2026-12-19 | de.1 | Bayer Leverkusen v Eintracht Frankfurt | 69% / 16% / 15% | Bayer Leverkusen 69% (54%–83%) ★ | Bayer Leverkusen by 3+ | 2–1 | Patrik Schick 41% |
 | 2026-12-19 | de.1 | Augsburg v Paderborn | 50% / 21% / 29% | Augsburg 50% (30%–70%) | Augsburg by 1 | 1–1 | – |
 | 2026-12-19 | de.1 | Bayern v Werder Bremen | 84% / 10% / 7% | Bayern 84% (71%–93%) ★ | Bayern by 3+ | 3–0 | Harry Kane 56% |
-| 2026-12-19 | de.1 | Schalke v Borussia Mönchengladbach | 42% / 23% / 35% | Schalke 42% (24%–63%) | Draw | 1–1 | – |
+| 2026-12-19 | de.1 | Schalke v Borussia Mönchengladbach | 42% / 23% / 35% | Schalke 42% (25%–63%) | Draw | 1–1 | – |
 | 2026-12-19 | de.1 | Leipzig v Dortmund | 40% / 22% / 39% | Leipzig 40% (25%–55%) | Draw | 1–1 | Serhou Guirassy 37% |
 | 2026-12-19 | de.1 | Freiburg v Stuttgart | 47% / 21% / 32% | Freiburg 47% (32%–62%) | Draw | 1–1 | Vincenzo Grifo 31% |
 | 2026-12-19 | de.1 | Elversberg v Hamburger | 58% / 19% / 23% | Elversberg 58% (38%–78%) | Elversberg by 1 | 2–1 | – |
-| 2026-12-19 | en.1 | Bournemouth v Coventry City | 64% / 18% / 19% | Bournemouth 64% (48%–79%) ★ | Bournemouth by 3+ | 2–1 | Álvaro Rodríguez 38% |
+| 2026-12-19 | en.1 | Bournemouth v Coventry City | 64% / 18% / 18% | Bournemouth 64% (48%–79%) ★ | Bournemouth by 3+ | 2–1 | Álvaro Rodríguez 38% |
 | 2026-12-19 | en.1 | Arsenal v Man Utd | 68% / 19% / 14% | Arsenal 68% (54%–80%) ★ | Arsenal by 1 | 2–0 | Viktor Gyökeres 44% |
-| 2026-12-19 | en.1 | Brentford v Newcastle United | 48% / 22% / 29% | Brentford 48% (33%–64%) | Draw | 1–1 | – |
-| 2026-12-19 | en.1 | Brighton & v Ipswich Town | 67% / 18% / 15% | Brighton & 67% (52%–80%) ★ | Brighton & by 3+ | 2–0 | Ibrahim Osman 36% |
-| 2026-12-19 | en.1 | Chelsea v Villa | 39% / 22% / 39% | Villa 39% (25%–56%) | Draw | 1–1 | Nicolas Jackson 31% |
+| 2026-12-19 | en.1 | Brentford v Newcastle United | 49% / 22% / 29% | Brentford 49% (33%–65%) | Draw | 1–1 | – |
+| 2026-12-19 | en.1 | Brighton & v Ipswich Town | 67% / 18% / 15% | Brighton & 67% (52%–81%) ★ | Brighton & by 3+ | 2–0 | Ibrahim Osman 36% |
+| 2026-12-19 | en.1 | Chelsea v Villa | 39% / 22% / 39% | Villa 39% (25%–56%) | Draw | 1–1 | Nicolas Jackson 32% |
 | 2026-12-19 | en.1 | Leeds United v Fulham | 49% / 25% / 26% | Leeds United 49% (35%–64%) | Draw | 1–0 | – |
 | 2026-12-19 | en.1 | Liverpool v Tottenham Hotspur | 56% / 21% / 23% | Liverpool 56% (42%–71%) | Liverpool by 1 | 1–0 | Dominik Szoboszlai 25% |
-| 2026-12-19 | en.1 | Man City v Hull City | 75% / 14% / 11% | Man City 75% (62%–87%) ★ | Man City by 3+ | 2–0 | Erling Haaland 53% |
-| 2026-12-19 | en.1 | Nottingham Forest v Everton | 46% / 26% / 28% | Nottingham Forest 46% (32%–60%) | Draw | 1–0 | – |
-| 2026-12-19 | en.1 | Sunderland v Crystal Palace | 39% / 26% / 35% | Sunderland 39% (27%–53%) | Draw | 1–1 | Jean-Philippe Mateta 18% |
+| 2026-12-19 | en.1 | Man City v Hull City | 73% / 16% / 12% | Man City 73% (60%–86%) ★ | Man City by 3+ | 2–0 | Erling Haaland 51% |
+| 2026-12-19 | en.1 | Nottingham Forest v Everton | 46% / 26% / 29% | Nottingham Forest 46% (32%–60%) | Draw | 1–0 | – |
+| 2026-12-19 | en.1 | Sunderland v Crystal Palace | 40% / 26% / 34% | Sunderland 40% (27%–54%) | Draw | 1–1 | Jean-Philippe Mateta 18% |
 | 2026-12-19 | en.2 | Birmingham City v West Ham | 35% / 24% / 42% | West Ham 42% (28%–58%) | Draw | 1–1 | – |
-| 2026-12-19 | en.2 | Bristol City v Cardiff City | 46% / 22% / 33% | Bristol City 46% (29%–62%) | Draw | 1–1 | – |
-| 2026-12-19 | en.2 | Burnley v Stoke City | 48% / 25% / 27% | Burnley 48% (34%–62%) | Draw | 1–0 | – |
-| 2026-12-19 | en.2 | Derby County v Lincoln City | 53% / 23% / 25% | Derby County 53% (36%–70%) | Derby County by 1 | 1–0 | – |
-| 2026-12-19 | en.2 | Middlesbrough v Portsmouth | 62% / 21% / 17% | Middlesbrough 62% (48%–76%) ★ | Middlesbrough by 1 | 1–0 | – |
-| 2026-12-19 | en.2 | Millwall v Charlton Athletic | 57% / 23% / 20% | Millwall 57% (43%–72%) | Millwall by 1 | 1–0 | – |
-| 2026-12-19 | en.2 | Norwich City v Wolverhampton Wanderers | 40% / 24% / 36% | Norwich City 40% (26%–54%) | Draw | 1–1 | – |
-| 2026-12-19 | en.2 | Southampton v Blackburn Rovers | 60% / 20% / 19% | Southampton 60% (46%–75%) ★ | Southampton by 1 | 1–0 | – |
-| 2026-12-19 | en.2 | Swansea City v Preston North | 58% / 21% / 21% | Swansea City 58% (43%–72%) | Swansea City by 1 | 1–0 | – |
-| 2026-12-19 | en.2 | Watford v Bolton Wanderers | 43% / 22% / 35% | Watford 43% (25%–60%) | Draw | 1–1 | – |
-| 2026-12-19 | en.2 | Wrexham v Queens Park | 47% / 24% / 29% | Wrexham 47% (32%–61%) | Draw | 1–1 | – |
+| 2026-12-19 | en.2 | Bristol City v Cardiff City | 45% / 22% / 33% | Bristol City 45% (28%–62%) | Draw | 1–1 | – |
+| 2026-12-19 | en.2 | Burnley v Stoke City | 48% / 25% / 27% | Burnley 48% (34%–63%) | Draw | 1–0 | – |
+| 2026-12-19 | en.2 | Derby County v Lincoln City | 53% / 22% / 25% | Derby County 53% (36%–70%) | Derby County by 1 | 1–0 | – |
+| 2026-12-19 | en.2 | Middlesbrough v Portsmouth | 61% / 22% / 18% | Middlesbrough 61% (47%–75%) ★ | Middlesbrough by 1 | 1–0 | – |
+| 2026-12-19 | en.2 | Millwall v Charlton Athletic | 56% / 24% / 20% | Millwall 56% (42%–71%) | Millwall by 1 | 1–0 | – |
+| 2026-12-19 | en.2 | Norwich City v Wolverhampton Wanderers | 39% / 24% / 36% | Norwich City 39% (26%–54%) | Draw | 1–1 | – |
+| 2026-12-19 | en.2 | Southampton v Blackburn Rovers | 61% / 21% / 19% | Southampton 61% (46%–75%) ★ | Southampton by 1 | 1–0 | – |
+| 2026-12-19 | en.2 | Swansea City v Preston North | 58% / 21% / 21% | Swansea City 58% (43%–73%) | Swansea City by 1 | 1–0 | – |
+| 2026-12-19 | en.2 | Watford v Bolton Wanderers | 43% / 22% / 35% | Watford 43% (26%–60%) | Draw | 1–1 | – |
+| 2026-12-19 | en.2 | Wrexham v Queens Park | 47% / 24% / 29% | Wrexham 47% (33%–61%) | Draw | 1–1 | – |
 | 2026-12-19 | nl.1 | Utrecht v Heerenveen | 40% / 22% / 38% | Utrecht 40% (25%–56%) | Draw | 1–1 | – |
 | 2026-12-19 | nl.1 | Fortuna Sittard v Sparta Rotterdam | 44% / 23% / 33% | Fortuna Sittard 44% (29%–60%) | Draw | 1–1 | – |
 | 2026-12-19 | nl.1 | SBV Excelsior v AZ | 26% / 21% / 54% | AZ 54% (39%–71%) | AZ by 1 | 1–2 | Mexx Meerdink 34% |
@@ -148,7 +145,7 @@ all 15264 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2026-12-20 | nl.1 | NEC v ADO Den | 65% / 17% / 18% | NEC 65% (46%–82%) ★ | NEC by 3+ | 2–1 | Bryan Linssen 48% |
 | 2026-12-20 | nl.1 | PSV v PEC Zwolle | 86% / 9% / 6% | PSV 86% (75%–94%) ★ | PSV by 3+ | 3–0 | Ivan Perišić 32% |
 | 2026-12-20 | nl.1 | Cambuur-Leeuwarden v Groningen | 43% / 20% / 37% | Cambuur-Leeuwarden 43% (25%–64%) | Draw | 1–1 | – |
-| 2026-12-20 | pt.1 | Nacional v Moreirense | 41% / 27% / 32% | Nacional 41% (27%–56%) | Draw | 1–0 | – |
+| 2026-12-20 | pt.1 | Nacional v Moreirense | 42% / 27% / 32% | Nacional 42% (28%–57%) | Draw | 1–0 | – |
 | 2026-12-20 | pt.1 | Santa Clara v Vitória Guimarães | 41% / 29% / 30% | Santa Clara 41% (27%–55%) | Draw | 1–0 | – |
 | 2026-12-20 | pt.1 | Estrela da v CS Marítimo | 45% / 24% / 32% | Estrela da 45% (26%–64%) | Draw | 1–1 | – |
 | 2026-12-20 | pt.1 | Alverca v Gil Vicente | 38% / 26% / 36% | Alverca 38% (24%–53%) | Draw | 1–1 | – |
@@ -157,16 +154,35 @@ all 15264 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2026-12-20 | pt.1 | Rio Ave v Sport Lisboa | 8% / 12% / 80% | Sport Lisboa 80% (67%–92%) ★ | Sport Lisboa by 3+ | 0–2 | Jhon Durán 36% |
 | 2026-12-20 | pt.1 | Sporting Clube v Académico de | 60% / 21% / 19% | Sporting Clube 60% (42%–77%) | Sporting Clube by 1 | 1–0 | Ricardo Horta 26% |
 | 2026-12-20 | pt.1 | Sporting v GD Estoril | 81% / 12% / 7% | Sporting 81% (69%–92%) ★ | Sporting by 3+ | 2–0 | Luis Suárez 54% |
+| 2026-12-26 | en.1 | Villa v Leeds United | 46% / 24% / 30% | Villa 46% (32%–60%) | Draw | 1–1 | Nicolas Jackson 30% |
+| 2026-12-26 | en.1 | Everton v Sunderland | 49% / 27% / 25% | Everton 49% (35%–63%) | Draw | 1–0 | Timur Tutierov 12% |
+| 2026-12-26 | en.1 | Fulham v Brighton & | 32% / 26% / 43% | Brighton & 43% (29%–58%) | Draw | 0–1 | Ibrahim Osman 23% |
+| 2026-12-26 | en.1 | Hull City v Liverpool | 22% / 21% / 57% | Liverpool 57% (42%–73%) | Liverpool by 1 | 0–1 | Dominik Szoboszlai 25% |
+| 2026-12-26 | en.1 | Ipswich Town v Brentford | 26% / 21% / 54% | Brentford 54% (38%–72%) | Brentford by 1 | 1–2 | – |
+| 2026-12-26 | en.1 | Newcastle United v Man City | 30% / 22% / 48% | Man City 48% (33%–65%) | Draw | 1–1 | Erling Haaland 40% |
+| 2026-12-26 | en.1 | Tottenham Hotspur v Bournemouth | 37% / 24% / 39% | Bournemouth 39% (25%–55%) | Draw | 1–1 | Álvaro Rodríguez 25% |
+| 2026-12-26 | en.2 | Blackburn Rovers v Birmingham City | 36% / 25% / 39% | Birmingham City 39% (26%–55%) | Draw | 1–1 | – |
+| 2026-12-26 | en.2 | Bolton Wanderers v Burnley | 39% / 22% / 39% | Bolton Wanderers 39% (23%–58%) | Draw | 1–1 | – |
+| 2026-12-26 | en.2 | Cardiff City v Millwall | 40% / 22% / 38% | Cardiff City 40% (24%–56%) | Draw | 1–1 | – |
+| 2026-12-26 | en.2 | Charlton Athletic v Southampton | 26% / 24% / 50% | Southampton 50% (36%–66%) | Draw | 0–1 | – |
+| 2026-12-26 | en.2 | Lincoln City v West Bromwich | 27% / 24% / 49% | West Bromwich 49% (33%–68%) | Draw | 0–1 | – |
+| 2026-12-26 | en.2 | Portsmouth v Watford | 52% / 24% / 25% | Portsmouth 52% (38%–66%) | Portsmouth by 1 | 1–0 | – |
+| 2026-12-26 | en.2 | Preston North v Derby County | 43% / 24% / 34% | Preston North 43% (28%–58%) | Draw | 1–1 | – |
+| 2026-12-26 | en.2 | Queens Park v Bristol City | 52% / 23% / 25% | Queens Park 52% (37%–67%) | Queens Park by 1 | 1–0 | – |
+| 2026-12-26 | en.2 | Sheffield United v Middlesbrough | 37% / 24% / 39% | Middlesbrough 39% (26%–55%) | Draw | 1–1 | – |
+| 2026-12-26 | en.2 | Stoke City v Wrexham | 39% / 27% / 35% | Stoke City 39% (26%–53%) | Draw | 1–1 | – |
+| 2026-12-26 | en.2 | West Ham v Norwich City | 58% / 20% / 22% | West Ham 58% (42%–73%) | West Ham by 1 | 2–1 | – |
+| 2026-12-26 | en.2 | Wolverhampton Wanderers v Swansea City | 53% / 23% / 24% | Wolverhampton Wanderers 53% (39%–68%) | Wolverhampton Wanderers by 1 | 1–0 | – |
 
 ### UEFA club-competition scenarios (5,000 minute-by-minute simulations each)
 
 | Match | First goal H / none / A | Favourite wins after conceding first | Favourite trails / trails by 2 | Favourite drops a lead | Likeliest HT/FT | Late winner (level at 75') | Goal in each 15' block |
 |---|---|---|---|---|---|---|---|
-| Ajax v Getafe | 62% / 8% / 30% | Ajax: 22% | 34% / 9% | 12% | H/H 35%, D/H 20% | 11% | 30% 32% 32% 34% 37% 41% |
+| Ajax v Getafe | 62% / 8% / 30% | Ajax: 21% | 34% / 9% | 12% | H/H 35%, D/H 20% | 11% | 30% 32% 32% 34% 37% 41% |
 | Monaco v L. Red | 91% / 1% / 8% | Monaco: 80% | 9% / 1% | 2% | H/H 81%, D/H 13% | 3% | 50% 54% 54% 55% 60% 65% |
 | Atalanta BC v Mjällby | 79% / 4% / 17% | Atalanta BC: 48% | 19% / 3% | 6% | H/H 59%, D/H 20% | 8% | 38% 40% 41% 42% 46% 50% |
 | Borac v Riga | 59% / 7% / 34% | Borac: 20% | 39% / 12% | 13% | H/H 34%, D/H 18% | 11% | 32% 35% 35% 36% 40% 44% |
-| CSKA Sofia v Thun | 52% / 6% / 43% | CSKA Sofia: 16% | 50% / 21% | 16% | H/H 27%, A/A 19% | 11% | 34% 37% 37% 38% 42% 46% |
+| CSKA Sofia v Thun | 52% / 6% / 43% | CSKA Sofia: 15% | 50% / 21% | 16% | H/H 27%, A/A 19% | 11% | 34% 37% 37% 38% 42% 46% |
 | Twente '65 v Kairat Almaty | 76% / 7% / 17% | Twente '65: 35% | 18% / 3% | 6% | H/H 51%, D/H 23% | 8% | 32% 34% 34% 36% 39% 43% |
 | Crvena Zvezda v Trabzonspor | 51% / 6% / 43% | Crvena Zvezda: 15% | 51% / 20% | 16% | H/H 26%, A/A 19% | 12% | 33% 36% 36% 37% 41% 45% |
 | Inter Escaldes v Aarhus | 35% / 4% / 61% | Aarhus: 27% | 42% / 15% | 14% | A/A 40%, D/A 16% | 11% | 39% 42% 43% 43% 47% 51% |
@@ -176,9 +192,9 @@ all 15264 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | Lugano v Sint-Truidense VV | 50% / 4% / 46% | Lugano: 17% | 56% / 25% | 19% | H/H 25%, A/A 21% | 12% | 38% 41% 42% 43% 47% 51% |
 | Midtjylland v Hajduk Split | 72% / 6% / 22% | Midtjylland: 35% | 25% / 5% | 9% | H/H 48%, D/H 21% | 9% | 34% 37% 38% 39% 42% 47% |
 | Nordsjælland v KuPS Kuopio | 84% / 4% / 12% | Nordsjælland: 54% | 13% / 2% | 4% | H/H 65%, D/H 19% | 6% | 38% 41% 42% 42% 46% 50% |
-| Pafos v Heart of | 52% / 6% / 42% | Pafos: 16% | 50% / 20% | 16% | H/H 27%, A/A 18% | 12% | 33% 36% 36% 37% 41% 45% |
-| Panathinaikos v Brighton & | 35% / 8% / 57% | Brighton &: 20% | 40% / 13% | 14% | A/A 32%, D/A 18% | 11% | 31% 33% 34% 35% 38% 42% |
-| Sporting Clube v Egnatia | 73% / 5% / 23% | Sporting Clube: 38% | 26% / 5% | 9% | H/H 51%, D/H 20% | 9% | 37% 39% 40% 41% 45% 49% |
+| Pafos v Heart of | 52% / 6% / 42% | Pafos: 16% | 49% / 20% | 16% | H/H 27%, A/A 18% | 12% | 33% 36% 36% 37% 41% 45% |
+| Panathinaikos v Brighton & | 35% / 8% / 57% | Brighton &: 20% | 39% / 13% | 14% | A/A 32%, D/A 18% | 11% | 31% 33% 34% 35% 39% 42% |
+| Sporting Clube v Egnatia | 73% / 5% / 22% | Sporting Clube: 38% | 26% / 5% | 9% | H/H 50%, D/H 20% | 9% | 37% 39% 40% 41% 45% 49% |
 | Univ. Craiova v Copenhagen | 43% / 7% / 51% | Copenhagen: 16% | 49% / 20% | 15% | A/A 26%, H/H 19% | 11% | 32% 35% 35% 36% 40% 44% |
 
 ★ = high-probability pick (≥60% and the low end of its range ≥45%).
@@ -210,17 +226,17 @@ all 15264 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | Paris Saint-Germain FC | +3.04 | 0.13 |
 | Manchester City FC | +2.83 | 0.13 |
 | FC Internazionale Milano | +2.68 | 0.13 |
-| Arsenal FC | +2.64 | 0.14 |
-| Liverpool FC | +2.47 | 0.13 |
+| Arsenal FC | +2.65 | 0.14 |
+| Liverpool FC | +2.48 | 0.13 |
 | AS Roma | +2.26 | 0.13 |
 | Sport Lisboa e Benfica | +2.21 | 0.14 |
-| Aston Villa FC | +2.18 | 0.13 |
-| AFC Bournemouth | +2.12 | 0.13 |
-| Brentford FC | +2.12 | 0.14 |
-| Brighton & Hove Albion FC | +2.07 | 0.13 |
+| Aston Villa FC | +2.19 | 0.13 |
+| Brentford FC | +2.13 | 0.14 |
+| AFC Bournemouth | +2.13 | 0.13 |
+| Brighton & Hove Albion FC | +2.08 | 0.13 |
 | Club Atlético de Madrid | +2.04 | 0.13 |
-| Chelsea FC | +2.01 | 0.14 |
+| Chelsea FC | +2.02 | 0.14 |
 | Bayer 04 Leverkusen | +1.98 | 0.13 |
 | Como 1907 | +1.94 | 0.13 |
 | Sporting Clube de Portugal | +1.91 | 0.14 |
-| Newcastle United FC | +1.88 | 0.14 |
+| Newcastle United FC | +1.89 | 0.14 |
