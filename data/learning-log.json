@@ -1706,5 +1706,12 @@
   "reason": "calibration within bounds",
   "paramsVersion": 4,
   "driftZ": 0.7597354210694112
+ },
+ {
+  "at": "2026-12-18",
+  "kind": "drift-check",
+  "reason": "calibration within bounds",
+  "paramsVersion": 4,
+  "driftZ": 0.7597354210694112
  }
 ]
