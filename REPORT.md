@@ -1,16 +1,16 @@
 # Model report
 
-Generated 2026-12-31. Ratings include results up to 2026-12-28. Parameter set v4 (tuned 2026-12-10).
+Generated 2026-12-31. Ratings include results up to 2026-12-30. Parameter set v4 (tuned 2026-12-10).
 
-Sources: openfootball cl 2023-24, openfootball cl 2024-25, openfootball cl 2025-26, openfootball en.1 2023-24, openfootball en.2 2023-24, openfootball es.1 2023-24, openfootball de.1 2023-24, openfootball it.1 2023-24, openfootball fr.1 2023-24, openfootball pt.1 2023-24, openfootball nl.1 2023-24, openfootball at.1 2023-24, openfootball en.1 2024-25, openfootball en.2 2024-25, openfootball en.3 2024-25, openfootball es.1 2024-25, openfootball de.1 2024-25, openfootball it.1 2024-25, openfootball fr.1 2024-25, openfootball pt.1 2024-25, openfootball nl.1 2024-25, openfootball at.1 2024-25, openfootball be.1 2024-25, openfootball tr.1 2024-25, openfootball sco.1 2024-25, openfootball gr.1 2024-25, openfootball en.1 2025-26, openfootball en.2 2025-26, openfootball en.3 2025-26, openfootball es.1 2025-26, openfootball de.1 2025-26, openfootball it.1 2025-26, openfootball fr.1 2025-26, openfootball pt.1 2025-26, openfootball nl.1 2025-26, openfootball at.1 2025-26, openfootball be.1 2025-26, openfootball tr.1 2025-26, openfootball sco.1 2025-26, openfootball gr.1 2025-26, openfootball en.1 2026-27, openfootball en.2 2026-27, openfootball es.1 2026-27, openfootball de.1 2026-27, openfootball it.1 2026-27, openfootball fr.1 2026-27, openfootball pt.1 2026-27, openfootball nl.1 2026-27, 30 provisional hand-entered CL rows, UEFA matches: 816 rows, 1 clubs skipped (see data/uefa-import.json), football-data.co.uk: 39 files, 2169 league results this season, UEFA player stats 2026-27: 2086 players from 107 clubs, 1 clubs unmapped (see data/uefa-teams.json).
+Sources: openfootball cl 2023-24, openfootball cl 2024-25, openfootball cl 2025-26, openfootball en.1 2023-24, openfootball en.2 2023-24, openfootball es.1 2023-24, openfootball de.1 2023-24, openfootball it.1 2023-24, openfootball fr.1 2023-24, openfootball pt.1 2023-24, openfootball nl.1 2023-24, openfootball at.1 2023-24, openfootball en.1 2024-25, openfootball en.2 2024-25, openfootball en.3 2024-25, openfootball es.1 2024-25, openfootball de.1 2024-25, openfootball it.1 2024-25, openfootball fr.1 2024-25, openfootball pt.1 2024-25, openfootball nl.1 2024-25, openfootball at.1 2024-25, openfootball be.1 2024-25, openfootball tr.1 2024-25, openfootball sco.1 2024-25, openfootball gr.1 2024-25, openfootball en.1 2025-26, openfootball en.2 2025-26, openfootball en.3 2025-26, openfootball es.1 2025-26, openfootball de.1 2025-26, openfootball it.1 2025-26, openfootball fr.1 2025-26, openfootball pt.1 2025-26, openfootball nl.1 2025-26, openfootball at.1 2025-26, openfootball be.1 2025-26, openfootball tr.1 2025-26, openfootball sco.1 2025-26, openfootball gr.1 2025-26, openfootball en.1 2026-27, openfootball en.2 2026-27, openfootball es.1 2026-27, openfootball de.1 2026-27, openfootball it.1 2026-27, openfootball fr.1 2026-27, openfootball pt.1 2026-27, openfootball nl.1 2026-27, 30 provisional hand-entered CL rows, UEFA matches: 816 rows, 1 clubs skipped (see data/uefa-import.json), football-data.co.uk: 16 files, 2212 league results this season, UEFA player stats 2026-27: 2086 players from 107 clubs, 1 clubs unmapped (see data/uefa-teams.json).
 
-- Model vs bookmaker closing odds (football-data.co.uk), 756 matches: model log loss 0.992, market 0.972 (lower is better).
+- Model vs bookmaker closing odds (football-data.co.uk), 799 matches: model log loss 0.994, market 0.972 (lower is better).
 
 ## Live record (predictions frozen before kick-off)
 
-- Scored predictions: 977; log loss 0.987 (1.099 = guessing); most-likely outcome right 52%
-- High-probability picks: 243, won 72% (they average 72% predicted)
-- Latest refreshed call (last update before kick-off): log loss 0.986 over 976 games
+- Scored predictions: 1020; log loss 0.989 (1.099 = guessing); most-likely outcome right 52%
+- High-probability picks: 250, won 72% (they average 71% predicted)
+- Latest refreshed call (last update before kick-off): log loss 0.988 over 1019 games
 
 Champions League only:
 
@@ -32,15 +32,15 @@ Conference League only:
 
 | Predicted band | Mean predicted | Happened | n |
 |---|---|---|---|
-| 0–20% | 15% | 15% | 559 |
-| 20–40% | 27% | 28% | 1499 |
-| 40–60% | 49% | 47% | 602 |
-| 60–80% | 68% | 68% | 228 |
+| 0–20% | 15% | 15% | 573 |
+| 20–40% | 27% | 28% | 1574 |
+| 40–60% | 49% | 47% | 634 |
+| 60–80% | 68% | 67% | 236 |
 | 80–100% | 85% | 84% | 43 |
 
 ## Walk-forward backtest (all history)
 
-all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log loss 0.893, accuracy 60%
+all 15500 matches log loss 0.991, accuracy 52%; Champions League 507 matches log loss 0.893, accuracy 60%
 
 ## Learning
 
@@ -49,43 +49,43 @@ all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 
 ## Recent misses
 
-- 2026-12-27 RSC Anderlecht v Sint-Truidense VV (be.1): Drawn 2-2; the model gave the draw 21% and leaned RSC Anderlecht (55%). Ratings moved: RSC Anderlecht attack -0.004, defence -0.012; Sint-Truidense VV attack +0.011, defence +0.004.
-- 2026-12-27 Mechelen v Zulte Waregem (be.1): Close call: the pick Zulte Waregem had only 40%; 2-1 was priced at 38%. Ratings moved: Mechelen attack +0.018, defence +0.005; Zulte Waregem attack -0.005, defence -0.019.
-- 2026-12-27 KRC Genk v Lommel (be.1): Upset: KRC Genk were 64% to win (high-probability pick); Lommel won 0-1, an outcome priced at 17%. Ratings moved: KRC Genk attack -0.026, defence -0.005; Lommel attack +0.008, defence +0.052.
-- 2026-12-27 Gil Vicente v Arouca (pt.1): Drawn 1-1; the model gave the draw 25% and leaned Gil Vicente (46%). Ratings moved: Gil Vicente attack -0.011, defence -0.004; Arouca attack +0.004, defence +0.010.
-- 2026-12-27 Crystal Palace v Arsenal (en.1): Drawn 1-1; the model gave the draw 21% and leaned Arsenal (64%). Ratings moved: Crystal Palace attack -0.000, defence +0.011; Arsenal attack -0.010, defence +0.000.
-- 2026-12-26 St. Johnstone v Aberdeen (sco.1): Close call: the pick St. Johnstone had only 44%; 2-3 was priced at 33%. Ratings moved: St. Johnstone attack +0.001, defence -0.022; Aberdeen attack +0.023, defence -0.001.
-- 2026-12-26 Falkirk v Dundee United (sco.1): Close call: the pick Falkirk had only 45%; 0-1 was priced at 31%. Ratings moved: Falkirk attack -0.013, defence +0.004; Dundee United attack -0.004, defence +0.011.
-- 2026-12-26 Celtic v Motherwell (sco.1): Drawn 1-1; the model gave the draw 15% and leaned Celtic (72%). Ratings moved: Celtic attack -0.009, defence +0.000; Motherwell attack -0.000, defence +0.012.
-- 2026-12-26 Stevenage v Reading (en.3): Close call: the pick Stevenage had only 37%; 0-3 was priced at 36%. Ratings moved: Stevenage attack -0.017, defence -0.042; Reading attack +0.035, defence +0.015.
-- 2026-12-26 Peterborough United v Wycombe Wanderers (en.3): Close call: the pick Wycombe Wanderers had only 41%; 2-1 was priced at 38%. Ratings moved: Peterborough United attack -0.003, defence +0.005; Wycombe Wanderers attack -0.005, defence +0.003.
-- 2026-12-26 Oxford United v Plymouth Argyle (en.3): Close call: the pick Oxford United had only 54%; 0-2 was priced at 24%. Ratings moved: Oxford United attack -0.023, defence -0.018; Plymouth Argyle attack +0.017, defence +0.026.
-- 2026-12-26 Mansfield Town v Barnsley (en.3): Close call: the pick Mansfield Town had only 49%; 1-3 was priced at 29%. Ratings moved: Mansfield Town attack +0.002, defence -0.018; Barnsley attack +0.017, defence -0.002.
+- 2026-12-30 St. Johnstone v Heart of (sco.1): Drawn 0-0; the model gave the draw 18% and leaned Heart of (62%). Ratings moved: St. Johnstone attack -0.014, defence +0.031; Heart of attack -0.022, defence +0.008.
+- 2026-12-30 Aberdeen v Motherwell (sco.1): Drawn 1-1; the model gave the draw 24% and leaned Motherwell (44%). Ratings moved: Aberdeen attack +0.004, defence +0.008; Motherwell attack -0.009, defence -0.003.
+- 2026-12-30 Newcastle United v Nottingham Forest (en.1): Drawn 2-2; the model gave the draw 24% and leaned Newcastle United (45%). Ratings moved: Newcastle United attack +0.004, defence -0.015; Nottingham Forest attack +0.015, defence -0.004.
+- 2026-12-30 Villa v Liverpool (en.1): Close call: the pick Villa had only 41%; 2-5 was priced at 36%. Ratings moved: Villa attack +0.007, defence -0.044; Liverpool attack +0.037, defence -0.009.
+- 2026-12-29 Wigan Athletic v Notts County (en.3): Drawn 1-1; the model gave the draw 29% and leaned Wigan Athletic (40%). Ratings moved: Wigan Athletic attack +0.001, defence -0.003; Notts County attack +0.005, defence -0.002.
+- 2026-12-29 Stockport County v Huddersfield Town (en.3): Drawn 1-1; the model gave the draw 23% and leaned Stockport County (52%). Ratings moved: Stockport County attack -0.015, defence -0.000; Huddersfield Town attack +0.000, defence +0.019.
+- 2026-12-29 Reading v Peterborough United (en.3): Upset: Reading were 61% to win (high-probability pick); Peterborough United won 1-2, an outcome priced at 20%. Ratings moved: Reading attack -0.009, defence -0.012; Peterborough United attack +0.011, defence +0.008.
+- 2026-12-29 Plymouth Argyle v Milton Keynes (en.3): Close call: the pick Plymouth Argyle had only 46%; 1-2 was priced at 33%. Ratings moved: Plymouth Argyle attack -0.014, defence -0.005; Milton Keynes attack +0.007, defence +0.021.
+- 2026-12-29 Leyton Orient v Leicester City (en.3): Drawn 1-1; the model gave the draw 23% and leaned Leicester City (45%). Ratings moved: Leyton Orient attack -0.002, defence +0.012; Leicester City attack -0.011, defence +0.002.
+- 2026-12-29 Bromley v Oxford United (en.3): Upset: Oxford United were 64% to win (high-probability pick); Bromley won 2-1, an outcome priced at 16%. Ratings moved: Bromley attack +0.025, defence +0.021; Oxford United attack -0.015, defence -0.012.
+- 2026-12-29 Wrexham v Blackburn Rovers (en.2): Close call: the pick Wrexham had only 51%; 0-1 was priced at 25%. Ratings moved: Wrexham attack -0.018, defence +0.004; Blackburn Rovers attack -0.004, defence +0.018.
+- 2026-12-29 West Bromwich v Preston North (en.2): Upset: West Bromwich were 60% to win (high-probability pick); Preston North won 0-6, an outcome priced at 19%. Ratings moved: West Bromwich attack -0.021, defence -0.058; Preston North attack +0.058, defence +0.019.
 
 ## Upcoming (next days)
 
 | Date | Comp | Match | H / D / A | Pick | Margin | Score | Bonus scorer |
 |---|---|---|---|---|---|---|---|
-| 2027-01-01 | en.1 | Leeds United v Everton | 52% / 25% / 23% | Leeds United 52% (38%–67%) | Leeds United by 1 | 1–0 | – |
+| 2027-01-01 | en.1 | Leeds United v Everton | 53% / 25% / 23% | Leeds United 53% (39%–68%) | Leeds United by 1 | 1–0 | – |
 | 2027-01-01 | en.2 | Birmingham City v Portsmouth | 53% / 23% / 24% | Birmingham City 53% (39%–67%) | Birmingham City by 1 | 1–0 | – |
-| 2027-01-01 | en.2 | Bristol City v West Ham | 25% / 22% / 53% | West Ham 53% (39%–69%) | West Ham by 1 | 0–1 | – |
-| 2027-01-01 | en.2 | Burnley v Sheffield United | 41% / 24% / 36% | Burnley 41% (27%–56%) | Draw | 1–1 | – |
+| 2027-01-01 | en.2 | Bristol City v West Ham | 22% / 21% / 57% | West Ham 57% (42%–73%) | West Ham by 1 | 0–1 | – |
+| 2027-01-01 | en.2 | Burnley v Sheffield United | 41% / 23% / 36% | Burnley 41% (27%–56%) | Draw | 1–1 | – |
 | 2027-01-01 | en.2 | Derby County v Blackburn Rovers | 45% / 25% / 31% | Derby County 45% (31%–59%) | Draw | 1–1 | – |
-| 2027-01-01 | en.2 | Middlesbrough v Preston North | 67% / 18% / 14% | Middlesbrough 67% (53%–81%) ★ | Middlesbrough by 3+ | 2–0 | – |
-| 2027-01-01 | en.2 | Millwall v Wolverhampton Wanderers | 38% / 26% / 37% | Millwall 38% (25%–51%) | Draw | 1–1 | – |
-| 2027-01-01 | en.2 | Norwich City v Lincoln City | 65% / 19% / 17% | Norwich City 65% (48%–80%) ★ | Norwich City by 1 | 2–0 | – |
-| 2027-01-01 | en.2 | Southampton v Cardiff City | 62% / 17% / 21% | Southampton 62% (45%–78%) | Southampton by 3+ | 2–1 | – |
+| 2027-01-01 | en.2 | Middlesbrough v Preston North | 64% / 20% / 17% | Middlesbrough 64% (50%–77%) ★ | Middlesbrough by 1 | 1–0 | – |
+| 2027-01-01 | en.2 | Millwall v Wolverhampton Wanderers | 37% / 26% / 37% | Millwall 37% (25%–51%) | Draw | 1–1 | – |
+| 2027-01-01 | en.2 | Norwich City v Lincoln City | 64% / 19% / 17% | Norwich City 64% (48%–79%) ★ | Norwich City by 1 | 1–0 | – |
+| 2027-01-01 | en.2 | Southampton v Cardiff City | 60% / 18% / 22% | Southampton 60% (43%–76%) | Southampton by 3+ | 2–1 | – |
 | 2027-01-01 | en.2 | Swansea City v Charlton Athletic | 56% / 23% / 21% | Swansea City 56% (42%–71%) | Swansea City by 1 | 1–0 | – |
-| 2027-01-01 | en.2 | Watford v Queens Park | 36% / 23% / 40% | Queens Park 40% (27%–56%) | Draw | 1–1 | – |
-| 2027-01-01 | en.2 | West Bromwich v Stoke City | 54% / 24% / 22% | West Bromwich 54% (40%–68%) | West Bromwich by 1 | 1–0 | – |
-| 2027-01-01 | en.2 | Wrexham v Bolton Wanderers | 56% / 21% / 23% | Wrexham 56% (39%–73%) | Wrexham by 1 | 2–1 | – |
-| 2027-01-02 | en.1 | Bournemouth v Villa | 40% / 23% / 37% | Bournemouth 40% (27%–55%) | Draw | 1–1 | Nicolas Jackson 29% |
-| 2027-01-02 | en.1 | Arsenal v Ipswich Town | 77% / 14% / 8% | Arsenal 77% (65%–88%) ★ | Arsenal by 3+ | 2–0 | Viktor Gyökeres 49% |
-| 2027-01-02 | en.1 | Brentford v Crystal Palace | 59% / 20% / 21% | Brentford 59% (44%–74%) | Brentford by 1 | 2–1 | Jean-Philippe Mateta 17% |
-| 2027-01-02 | en.1 | Brighton & v Man Utd | 55% / 21% / 24% | Brighton & 55% (41%–70%) | Brighton & by 1 | 1–1 | Ibrahim Osman 30% |
-| 2027-01-02 | en.1 | Liverpool v Coventry City | 69% / 16% / 15% | Liverpool 69% (54%–83%) ★ | Liverpool by 3+ | 2–1 | Dominik Szoboszlai 32% |
-| 2027-01-02 | en.1 | Nottingham Forest v Fulham | 49% / 25% / 26% | Nottingham Forest 49% (35%–64%) | Draw | 1–0 | – |
-| 2027-01-02 | en.1 | Sunderland v Hull City | 43% / 26% / 31% | Sunderland 43% (30%–57%) | Draw | 1–0 | Timur Tutierov 18% |
+| 2027-01-01 | en.2 | Watford v Queens Park | 37% / 24% / 40% | Queens Park 40% (27%–56%) | Draw | 1–1 | – |
+| 2027-01-01 | en.2 | West Bromwich v Stoke City | 50% / 25% / 25% | West Bromwich 50% (37%–65%) | Draw | 1–0 | – |
+| 2027-01-01 | en.2 | Wrexham v Bolton Wanderers | 56% / 21% / 24% | Wrexham 56% (38%–73%) | Wrexham by 1 | 2–1 | – |
+| 2027-01-02 | en.1 | Bournemouth v Villa | 42% / 23% / 35% | Bournemouth 42% (28%–57%) | Draw | 1–1 | Nicolas Jackson 29% |
+| 2027-01-02 | en.1 | Arsenal v Ipswich Town | 78% / 14% / 8% | Arsenal 78% (66%–89%) ★ | Arsenal by 3+ | 2–0 | Viktor Gyökeres 50% |
+| 2027-01-02 | en.1 | Brentford v Crystal Palace | 61% / 20% / 20% | Brentford 61% (45%–75%) ★ | Brentford by 1 | 2–1 | Jean-Philippe Mateta 17% |
+| 2027-01-02 | en.1 | Brighton & v Man Utd | 54% / 21% / 25% | Brighton & 54% (40%–69%) | Brighton & by 1 | 1–1 | Ibrahim Osman 30% |
+| 2027-01-02 | en.1 | Liverpool v Coventry City | 71% / 15% / 14% | Liverpool 71% (56%–84%) ★ | Liverpool by 3+ | 2–1 | Dominik Szoboszlai 34% |
+| 2027-01-02 | en.1 | Nottingham Forest v Fulham | 50% / 24% / 26% | Nottingham Forest 50% (35%–64%) | Draw | 1–0 | – |
+| 2027-01-02 | en.1 | Sunderland v Hull City | 43% / 27% / 31% | Sunderland 43% (30%–56%) | Draw | 1–0 | Timur Tutierov 17% |
 | 2027-01-02 | fr.1 | Monaco v OGC Nice | 61% / 19% / 20% | Monaco 61% (46%–76%) ★ | Monaco by 1 | 2–1 | Folarin Balogun 36% |
 | 2027-01-02 | fr.1 | ES Troyes v Stade Rennais | 36% / 21% / 43% | Stade Rennais 43% (24%–64%) | Draw | 1–1 | Esteban Lepaul 25% |
 | 2027-01-02 | fr.1 | Lorient v AJ Auxerre | 53% / 23% / 24% | Lorient 53% (37%–69%) | Lorient by 1 | 1–0 | – |
@@ -94,8 +94,8 @@ all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2027-01-02 | fr.1 | Paris v Le Havre | 62% / 21% / 17% | Paris 62% (46%–77%) ★ | Paris by 1 | 1–0 | – |
 | 2027-01-02 | fr.1 | Stade Brestois v Olympique de | 40% / 22% / 38% | Stade Brestois 40% (25%–56%) | Draw | 1–1 | Amine Gouiri 28% |
 | 2027-01-02 | fr.1 | Toulouse v Angers SCO | 61% / 22% / 17% | Toulouse 61% (45%–76%) ★ | Toulouse by 1 | 1–0 | – |
-| 2027-01-03 | en.1 | Chelsea v Newcastle United | 44% / 22% / 34% | Chelsea 44% (28%–60%) | Draw | 1–1 | – |
-| 2027-01-03 | en.1 | Man City v Tottenham Hotspur | 61% / 20% / 19% | Man City 61% (47%–75%) ★ | Man City by 1 | 1–0 | Erling Haaland 44% |
+| 2027-01-03 | en.1 | Chelsea v Newcastle United | 45% / 22% / 33% | Chelsea 45% (30%–61%) | Draw | 1–1 | – |
+| 2027-01-03 | en.1 | Man City v Tottenham Hotspur | 60% / 20% / 20% | Man City 60% (46%–74%) ★ | Man City by 1 | 1–0 | Erling Haaland 43% |
 | 2027-01-03 | es.1 | Levante v Valencia | 42% / 24% / 34% | Levante 42% (27%–58%) | Draw | 1–1 | – |
 | 2027-01-03 | es.1 | Málaga v Elche | 34% / 23% / 43% | Elche 43% (25%–64%) | Draw | 1–1 | – |
 | 2027-01-03 | es.1 | Rayo Vallecano v Atlético | 25% / 24% / 51% | Atlético 51% (37%–67%) | Atlético by 1 | 0–1 | Julián Alvarez 36% |
@@ -113,19 +113,19 @@ all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2027-01-03 | it.1 | Bologna v Juventus | 28% / 24% / 49% | Juventus 49% (34%–65%) | Draw | 0–1 | Randal Kolo Muani 26% |
 | 2027-01-03 | it.1 | Cagliari Calcio v Genoa CFC | 39% / 27% / 35% | Cagliari Calcio 39% (25%–53%) | Draw | 1–1 | – |
 | 2027-01-03 | it.1 | Como v US Lecce | 74% / 16% / 10% | Como 74% (61%–87%) ★ | Como by 3+ | 2–0 | Tasos Douvikas 40% |
-| 2027-01-03 | it.1 | Inter v US Sassuolo | 80% / 11% / 9% | Inter 80% (67%–91%) ★ | Inter by 3+ | 3–0 | Lautaro Martínez 39% |
+| 2027-01-03 | it.1 | Inter v US Sassuolo | 80% / 11% / 8% | Inter 80% (67%–91%) ★ | Inter by 3+ | 3–0 | Lautaro Martínez 39% |
 | 2027-01-03 | it.1 | Parma Calcio v Napoli | 19% / 23% / 58% | Napoli 58% (44%–74%) | Napoli by 1 | 0–1 | Rasmus Højlund 29% |
 | 2027-01-03 | it.1 | Torino v Venezia | 49% / 24% / 27% | Torino 49% (32%–66%) | Draw | 1–0 | – |
 | 2027-01-03 | it.1 | Udinese Calcio v Atalanta BC | 26% / 22% / 52% | Atalanta BC 52% (37%–69%) | Atalanta BC by 1 | 1–1 | Gianluca Scamacca 28% |
-| 2027-01-05 | en.1 | Arsenal v Brentford | 60% / 22% / 18% | Arsenal 60% (46%–74%) ★ | Arsenal by 1 | 1–0 | Viktor Gyökeres 39% |
-| 2027-01-05 | en.1 | Brighton & v Bournemouth | 50% / 23% / 27% | Brighton & 50% (36%–64%) | Draw | 1–1 | Ibrahim Osman 27% |
-| 2027-01-05 | en.1 | Everton v Villa | 30% / 25% / 45% | Villa 45% (32%–62%) | Draw | 1–1 | Nicolas Jackson 29% |
+| 2027-01-05 | en.1 | Arsenal v Brentford | 60% / 22% / 19% | Arsenal 60% (46%–73%) | Arsenal by 1 | 1–0 | Viktor Gyökeres 39% |
+| 2027-01-05 | en.1 | Brighton & v Bournemouth | 48% / 23% / 29% | Brighton & 48% (34%–62%) | Draw | 1–1 | Ibrahim Osman 26% |
+| 2027-01-05 | en.1 | Everton v Villa | 31% / 25% / 44% | Villa 44% (31%–60%) | Draw | 1–1 | Nicolas Jackson 29% |
 | 2027-01-05 | en.1 | Nottingham Forest v Hull City | 57% / 22% / 21% | Nottingham Forest 57% (42%–72%) | Nottingham Forest by 1 | 1–0 | – |
-| 2027-01-05 | en.1 | Sunderland v Liverpool | 22% / 23% / 55% | Liverpool 55% (41%–70%) | Liverpool by 1 | 0–1 | Dominik Szoboszlai 23% |
-| 2027-01-06 | en.1 | Crystal Palace v Chelsea | 33% / 22% / 45% | Chelsea 45% (31%–62%) | Draw | 1–1 | Jean-Philippe Mateta 22% |
-| 2027-01-06 | en.1 | Fulham v Tottenham Hotspur | 37% / 26% / 38% | Tottenham Hotspur 38% (25%–54%) | Draw | 1–1 | – |
-| 2027-01-06 | en.1 | Ipswich Town v Coventry City | 42% / 21% / 37% | Ipswich Town 42% (27%–59%) | Draw | 1–1 | – |
-| 2027-01-06 | en.1 | Leeds United v Man City | 33% / 24% / 43% | Man City 43% (29%–59%) | Draw | 1–1 | Erling Haaland 35% |
+| 2027-01-05 | en.1 | Sunderland v Liverpool | 21% / 22% / 56% | Liverpool 56% (42%–72%) | Liverpool by 1 | 0–1 | Dominik Szoboszlai 23% |
+| 2027-01-06 | en.1 | Crystal Palace v Chelsea | 31% / 22% / 48% | Chelsea 48% (33%–65%) | Draw | 1–1 | Jean-Philippe Mateta 21% |
+| 2027-01-06 | en.1 | Fulham v Tottenham Hotspur | 36% / 25% / 39% | Tottenham Hotspur 39% (26%–55%) | Draw | 1–1 | – |
+| 2027-01-06 | en.1 | Ipswich Town v Coventry City | 41% / 21% / 37% | Ipswich Town 41% (26%–57%) | Draw | 1–1 | – |
+| 2027-01-06 | en.1 | Leeds United v Man City | 35% / 24% / 41% | Man City 41% (27%–57%) | Draw | 1–1 | Erling Haaland 34% |
 | 2027-01-06 | it.1 | Milan v ACF Fiorentina | 59% / 20% / 21% | Milan 59% (44%–74%) | Milan by 1 | 2–1 | Alphadjo Cisse 34% |
 | 2027-01-06 | it.1 | Atalanta BC v Como | 32% / 23% / 45% | Como 45% (30%–61%) | Draw | 1–1 | Tasos Douvikas 31% |
 | 2027-01-06 | it.1 | Frosinone Calcio v Bologna | 36% / 20% / 44% | Bologna 44% (25%–65%) | Draw | 1–2 | – |
@@ -136,7 +136,7 @@ all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2027-01-06 | it.1 | US Lecce v Parma Calcio | 38% / 28% / 34% | US Lecce 38% (25%–53%) | Draw | 1–0 | – |
 | 2027-01-06 | it.1 | US Sassuolo v Udinese Calcio | 43% / 22% / 35% | US Sassuolo 43% (27%–60%) | Draw | 1–1 | – |
 | 2027-01-06 | it.1 | Venezia v Roma | 14% / 18% / 68% | Roma 68% (51%–84%) ★ | Roma by 3+ | 0–2 | Donyell Malen 42% |
-| 2027-01-07 | en.1 | Man Utd v Newcastle United | 42% / 22% / 36% | Man Utd 42% (27%–58%) | Draw | 1–1 | Bruno Fernandes 34% |
+| 2027-01-07 | en.1 | Man Utd v Newcastle United | 43% / 22% / 35% | Man Utd 43% (28%–58%) | Draw | 1–1 | Bruno Fernandes 34% |
 | 2027-01-08 | nl.1 | Twente '65 v Fortuna Sittard | 70% / 17% / 13% | Twente '65 70% (56%–84%) ★ | Twente '65 by 3+ | 2–0 | Wout Weghorst 34% |
 | 2027-01-09 | de.1 | Köln v Freiburg | 35% / 22% / 43% | Freiburg 43% (28%–60%) | Draw | 1–1 | Vincenzo Grifo 30% |
 | 2027-01-09 | de.1 | Dortmund v FSV Mainz | 62% / 19% / 18% | Dortmund 62% (47%–77%) ★ | Dortmund by 1 | 1–0 | Serhou Guirassy 45% |
@@ -158,7 +158,7 @@ all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2027-01-10 | es.1 | Elche v Getafe | 49% / 26% / 25% | Elche 49% (35%–64%) | Draw | 1–0 | Iván Azón 9% |
 | 2027-01-10 | es.1 | Deportivo La v Rayo Vallecano | 42% / 26% / 32% | Deportivo La 42% (26%–60%) | Draw | 1–0 | – |
 | 2027-01-10 | es.1 | Espanyol de v Betis | 36% / 25% / 40% | Betis 40% (26%–55%) | Draw | 1–1 | Abde Ezzalzouli 19% |
-| 2027-01-10 | es.1 | Real Madrid v Levante | 87% / 9% / 5% | Real Madrid 87% (76%–95%) ★ | Real Madrid by 3+ | 3–0 | Kylian Mbappé 76% |
+| 2027-01-10 | es.1 | Real Madrid v Levante | 87% / 8% / 5% | Real Madrid 87% (76%–95%) ★ | Real Madrid by 3+ | 3–0 | Kylian Mbappé 76% |
 | 2027-01-10 | es.1 | Sevilla v Celta de | 46% / 24% / 30% | Sevilla 46% (32%–61%) | Draw | 1–1 | Pablo Durán 16% |
 | 2027-01-10 | es.1 | Valencia v Málaga | 60% / 21% / 19% | Valencia 60% (42%–78%) | Valencia by 1 | 1–0 | – |
 | 2027-01-10 | it.1 | Monza v Frosinone Calcio | 37% / 19% / 44% | Frosinone Calcio 44% (25%–68%) | Draw | 1–2 | – |
@@ -178,12 +178,12 @@ all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | 2027-01-10 | pt.1 | Académico de v Casa Pia | 53% / 23% / 24% | Académico de 53% (35%–72%) | Académico de by 1 | 1–0 | – |
 | 2027-01-10 | pt.1 | Nacional v Gil Vicente | 33% / 28% / 40% | Gil Vicente 40% (27%–56%) | Draw | 0–1 | – |
 | 2027-01-10 | pt.1 | Estrela da v GD Estoril | 38% / 23% / 39% | GD Estoril 39% (24%–57%) | Draw | 1–1 | – |
-| 2027-01-10 | pt.1 | Alverca v CS Marítimo | 50% / 23% / 27% | Alverca 50% (30%–70%) | Draw | 1–0 | – |
-| 2027-01-10 | pt.1 | Arouca v Sport Lisboa | 13% / 16% / 71% | Sport Lisboa 71% (55%–85%) ★ | Sport Lisboa by 3+ | 0–2 | Jhon Durán 32% |
+| 2027-01-10 | pt.1 | Alverca v CS Marítimo | 50% / 23% / 27% | Alverca 50% (31%–69%) | Draw | 1–0 | – |
+| 2027-01-10 | pt.1 | Arouca v Sport Lisboa | 13% / 16% / 71% | Sport Lisboa 71% (56%–86%) ★ | Sport Lisboa by 3+ | 0–2 | Jhon Durán 33% |
 | 2027-01-10 | pt.1 | Famalicão v Vitória Guimarães | 44% / 26% / 30% | Famalicão 44% (29%–59%) | Draw | 1–0 | – |
 | 2027-01-10 | pt.1 | Rio Ave v Moreirense | 37% / 25% / 38% | Moreirense 38% (24%–55%) | Draw | 1–1 | – |
 | 2027-01-10 | pt.1 | Sporting Clube v Porto | 28% / 26% / 46% | Porto 46% (33%–62%) | Draw | 0–1 | Samu 22% |
-| 2027-01-10 | pt.1 | Sporting v Santa Clara | 68% / 20% / 12% | Sporting 68% (54%–81%) ★ | Sporting by 1 | 1–0 | Luis Suárez 40% |
+| 2027-01-10 | pt.1 | Sporting v Santa Clara | 67% / 20% / 13% | Sporting 67% (53%–81%) ★ | Sporting by 1 | 1–0 | Luis Suárez 40% |
 
 
 
@@ -214,19 +214,19 @@ all 15453 matches log loss 0.991, accuracy 52%; Champions League 507 matches log
 | Real Madrid CF | +3.22 | 0.13 |
 | Paris Saint-Germain FC | +3.05 | 0.13 |
 | FC Bayern München | +3.04 | 0.13 |
-| Manchester City FC | +2.82 | 0.13 |
+| Manchester City FC | +2.78 | 0.13 |
 | FC Internazionale Milano | +2.72 | 0.13 |
-| Arsenal FC | +2.59 | 0.14 |
-| Liverpool FC | +2.46 | 0.13 |
-| Sport Lisboa e Benfica | +2.25 | 0.14 |
+| Arsenal FC | +2.63 | 0.14 |
+| Liverpool FC | +2.58 | 0.13 |
+| Sport Lisboa e Benfica | +2.30 | 0.14 |
 | Aston Villa FC | +2.22 | 0.13 |
-| Brighton & Hove Albion FC | +2.21 | 0.13 |
-| AS Roma | +2.19 | 0.13 |
+| Brighton & Hove Albion FC | +2.20 | 0.13 |
+| AS Roma | +2.20 | 0.13 |
+| AFC Bournemouth | +2.10 | 0.13 |
+| Brentford FC | +2.07 | 0.14 |
+| Chelsea FC | +2.06 | 0.13 |
 | Club Atlético de Madrid | +2.05 | 0.13 |
-| AFC Bournemouth | +2.04 | 0.13 |
-| Brentford FC | +2.01 | 0.14 |
+| Leeds United FC | +2.01 | 0.14 |
 | Bayer 04 Leverkusen | +1.99 | 0.13 |
-| Chelsea FC | +1.99 | 0.14 |
+| Manchester United FC | +1.96 | 0.13 |
 | Juventus FC | +1.96 | 0.14 |
-| Como 1907 | +1.95 | 0.13 |
-| Manchester United FC | +1.93 | 0.13 |
